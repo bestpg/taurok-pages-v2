@@ -263,35 +263,65 @@ filesystem and `chmod 600` it (or just use the interactive prompt).
 
 ## Cloudflare Tunnel + Workers VPC setup
 
-### 1. Tunnel on the Oracle host
+### 1. Create the tunnel (token-based, used by Ansible)
+
+In the Cloudflare dashboard: **Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared**.
+Name it `mc-rcon` and copy the connector token shown once.
+
+Store the token only in the encrypted vault:
 
 ```bash
-cloudflared tunnel login
-cloudflared tunnel create mc-rcon
+cd ansible
+ansible-vault edit group_vars/all/vault.yml
+# set vault_cloudflare_tunnel_token to the connector token
 ```
 
-Configure ingress to reach the local RCON port (the compose service publishes RCON on the host
-loopback only):
+`ansible/playbooks/minecraft.yml` runs the token connector in Docker with host networking:
 
 ```yaml
-tunnel: <TUNNEL_ID>
-credentials-file: /root/.cloudflared/<TUNNEL_ID>.json
-ingress:
-  - hostname: rcon.internal.taurok.com
-    service: tcp://127.0.0.1:25575
-  - service: http_status:404
+network_mode: host
+command: tunnel --no-autoupdate run --token "$${CLOUDFLARE_TUNNEL_TOKEN}"
 ```
+
+Do **not** also install a host-level `cloudflared` service while this container is running; use
+one connector per tunnel. Host networking lets the container reach `127.0.0.1:25575`, so RCON
+never needs a public listener.
+
+### 2. Add the RCON public hostname
+
+Dashboard → your tunnel → **Public Hostname → Add**:
+
+| Field    | Value                 |
+| -------- | --------------------- |
+| Subdomain | `rcon`                |
+| Domain   | `internal.taurok.com` |
+| Type     | `TCP`                 |
+| URL      | `127.0.0.1:25575`     |
+
+This creates the proxied DNS record `rcon.internal.taurok.com` → `<tunnel-id>.cfargotunnel.com`.
+It must match `MC_HOST = "rcon.internal.taurok.com"` in `mc-pylon/wrangler.toml`. If the token
+leaks, rotate it in the dashboard and update the vault.
+
+### 3. Deploy and verify the connector
 
 ```bash
-cloudflared tunnel route dns mc-rcon rcon.internal.taurok.com
-sudo cloudflared service install
-sudo systemctl enable --now cloudflared
+cd ansible
+export ORACLE_SSH_HOST=<oracle-ip-or-dns>
+export ORACLE_SSH_USER=ubuntu
+ansible-playbook playbooks/minecraft.yml -K
 ```
 
-`ansible/playbooks/minecraft.yml` runs `cloudflared` with `network_mode: host` and a
-dashboard-managed token, so the tunnel can reach `127.0.0.1:25575` without publishing it.
+On the host:
 
-### 2. Workers VPC Network
+```bash
+docker compose -f /opt/minecraft/docker-compose.yml ps
+docker logs cloudflared
+```
+
+`cloudflared` should log a registered tunnel connection. If the ingress hostname or DNS record
+is wrong, Worker RCON calls time out even though the Minecraft container is healthy.
+
+### 4. Workers VPC Network
 
 The binding is already enabled in `mc-pylon/wrangler.toml` with `network_id = "cf1:network"`.
 For a dedicated virtual network, replace it with `cf1:vnet:<VIRTUAL_NETWORK_UUID>` from the
@@ -303,6 +333,29 @@ Set `MC_HOST` in `[vars]` to the tunnel hostname (`rcon.internal.taurok.com`) an
 > **cloudflared version:** ensure `cloudflared` is **>= 2026.10.2** (2026.10.3 on macOS
 > non-Homebrew). Older versions trust compromised eMudhra certificates. The compose template
 > pins `cloudflare/cloudflared:2026.10.3`.
+
+### Alternative: locally managed `config.yml`
+
+Only if you deliberately choose local ingress instead of the dashboard token. Mount a config
+and credentials file into the cloudflared service, replace the token command with
+`tunnel --no-autoupdate --config /etc/cloudflared/config.yml run`, and create the tunnel with:
+
+```bash
+cloudflared tunnel login
+cloudflared tunnel create mc-rcon
+cloudflared tunnel route dns mc-rcon rcon.internal.taurok.com
+```
+
+```yaml
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+ingress:
+  - hostname: rcon.internal.taurok.com
+    service: tcp://127.0.0.1:25575
+  - service: http_status:404
+```
+
+Do not run both the token container and a host-level config-file service for the same tunnel.
 
 ---
 
