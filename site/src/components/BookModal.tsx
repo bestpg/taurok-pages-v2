@@ -157,7 +157,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                 <div
                   className="inline-flex border border-border-ornate bg-surface-inset p-0.5"
                   role="tablist"
-                  aria-label="Book spreads"
+                  aria-label={t({ de: 'Buchdoppelseiten', en: 'Book spreads' })}
                 >
                   <button
                     type="button"
@@ -170,7 +170,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
-                    Overview
+                    {t({ de: 'Überblick', en: 'Overview' })}
                   </button>
                   <button
                     type="button"
@@ -183,7 +183,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
-                    Architecture
+                    {t({ de: 'Technik', en: 'Architecture' })}
                   </button>
                 </div>
 
@@ -191,10 +191,10 @@ export const BookModal: React.FC<BookModalProps> = ({
                   type="button"
                   onClick={handleClose}
                   className="inline-flex items-center gap-1.5 border border-border-ornate bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brass hover:text-brass whitespace-nowrap shrink-0"
-                  aria-label="Return book to shelf"
+                  aria-label={t({ de: 'Buch zurück ins Regal', en: 'Return book to shelf' })}
                 >
                   <X className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Return to Shelf</span>
+                  <span className="hidden sm:inline">{t({ de: 'Zurück zum Regal', en: 'Return to shelf' })}</span>
                 </button>
               </div>
             </div>
@@ -227,7 +227,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                       <div className="relative z-10">
                         <div className="mb-4 flex items-center justify-between border-b border-border-hair pb-2 text-xs text-page-muted">
                           <span className="font-display italic">
-                            Illustrated Plate · {project.volume}
+                            {t({ de: 'Illustrierte Tafel', en: 'Illustrated plate' })} · {project.volume}
                           </span>
                           <span className="font-mono tabular-nums">{project.year}</span>
                         </div>
@@ -238,32 +238,32 @@ export const BookModal: React.FC<BookModalProps> = ({
                         </div>
 
                         <p className="mt-2.5 text-xs italic text-page-muted">
-                          Fig. 1 — {project.subtitle}
+                          {t({ de: 'Abb. 1 —', en: 'Fig. 1 —' })} {project.subtitle}
                         </p>
                       </div>
 
                       {/* Colophon Metadata Ledger (clean hairline rows, zero pills) */}
                       <dl className="relative z-10 mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border-hair pt-4 text-xs">
                         <div>
-                          <dt className="text-page-muted">Client</dt>
+                          <dt className="text-page-muted">{t({ de: 'Auftraggeber', en: 'Client' })}</dt>
                           <dd className="mt-0.5 font-medium text-page-ink">
                             {project.client}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-page-muted">Role</dt>
+                          <dt className="text-page-muted">{t({ de: 'Rolle', en: 'Role' })}</dt>
                           <dd className="mt-0.5 font-medium text-page-ink">
                             {project.role}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-page-muted">Discipline</dt>
+                          <dt className="text-page-muted">{t({ de: 'Disziplin', en: 'Discipline' })}</dt>
                           <dd className="mt-0.5 font-medium text-page-ink">
                             {t(CATEGORY_LABELS[project.category])}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-page-muted">Timeline</dt>
+                          <dt className="text-page-muted">{t({ de: 'Zeitraum', en: 'Timeline' })}</dt>
                           <dd className="mt-0.5 font-mono tabular-nums text-page-ink">
                             {project.duration}
                           </dd>
@@ -284,7 +284,7 @@ export const BookModal: React.FC<BookModalProps> = ({
 
                       <div className="relative z-10">
                         <div className="mb-4 flex items-center justify-between border-b border-border-hair pb-2 text-xs text-page-muted">
-                          <span>Rowan Thorne Archive</span>
+                          <span>{t({ de: 'Mario Taurok Archiv', en: 'Mario Taurok Archive' })}</span>
                           <span className="font-display italic">{t(CATEGORY_LABELS[project.category])}</span>
                         </div>
 
@@ -340,7 +340,7 @@ export const BookModal: React.FC<BookModalProps> = ({
 
                         {/* Unboxed technology stack with subtle middot separators */}
                         <div className="mt-5">
-                          <p className="text-xs text-page-muted">Crafted with</p>
+                          <p className="text-xs text-page-muted">{t({ de: 'Gebaut mit', en: 'Crafted with' })}</p>
                           <p className="mt-1 text-sm text-page-ink">
                             {project.stack.join(' · ')}
                           </p>
@@ -355,7 +355,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                             className="inline-flex items-center gap-1.5 border border-brass bg-brass px-4 py-2 text-xs font-semibold text-[#120d09] transition-colors hover:bg-brass-bright whitespace-nowrap shrink-0"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
-                            {copiedLink === 'demo' ? 'URL Copied' : 'Copy Live URL'}
+                            {copiedLink === 'demo' ? t({ de: 'URL kopiert', en: 'URL copied' }) : t({ de: 'Live-URL kopieren', en: 'Copy live URL' })}
                           </button>
                           <button
                             type="button"
@@ -363,7 +363,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                             className="inline-flex items-center gap-1.5 border border-border-ornate bg-page-deep px-4 py-2 text-xs font-medium text-page-ink transition-colors hover:border-brass hover:text-brass whitespace-nowrap shrink-0"
                           >
                             <Code2 className="h-3.5 w-3.5" />
-                            {copiedLink === 'src' ? 'Repo Copied' : 'Copy Repo URL'}
+                            {copiedLink === 'src' ? t({ de: 'Repo kopiert', en: 'Repo copied' }) : t({ de: 'Repo-URL kopieren', en: 'Copy repo URL' })}
                           </button>
                         </div>
                         <button
@@ -371,7 +371,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                           onClick={() => handleSwitchSpread('architecture')}
                           className="inline-flex items-center gap-1 text-xs font-medium text-brass hover:text-brass-bright whitespace-nowrap shrink-0"
                         >
-                          Read Notes
+                          {t({ de: 'Notizen lesen', en: 'Read notes' })}
                           <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -395,16 +395,16 @@ export const BookModal: React.FC<BookModalProps> = ({
                       <div className="relative z-10">
                         <div className="mb-4 flex items-center justify-between border-b border-border-hair pb-2 text-xs text-page-muted">
                           <span className="font-display italic">
-                            Chapter II · Engineering Notes
+                            {t({ de: 'Kapitel II · Technische Notizen', en: 'Chapter II · Engineering notes' })}
                           </span>
                           <span className="font-mono tabular-nums">{project.callNumber}</span>
                         </div>
 
                         <h3 className="font-display text-2xl font-semibold text-page-ink sm:text-3xl">
-                          System Architecture &amp; Decisions
+                          {t({ de: 'Systemarchitektur &amp; Entscheidungen', en: 'System architecture & decisions' })}
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed text-page-muted">
-                          Key technical tradeoffs documented during the build of{' '}
+                          {t({ de: 'Wichtige technische Abwägungen, dokumentiert während der Entwicklung von', en: 'Key technical tradeoffs documented during the build of' })}{' '}
                           <span className="italic text-page-ink">{project.title}</span>.
                         </p>
 
@@ -415,7 +415,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                               className="border-b border-border-hair pb-4 last:border-b-0"
                             >
                               <p className="font-mono text-xs tabular-nums text-brass">
-                                0{idx + 1}. Note
+                                0{idx + 1}. {t({ de: 'Notiz', en: 'Note' })}
                               </p>
                               <p className="mt-1.5 text-[15px] leading-relaxed text-page-ink/95">
                                 {note}
@@ -432,7 +432,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                           className="inline-flex items-center gap-1 text-xs font-medium text-brass hover:text-brass-bright whitespace-nowrap shrink-0"
                         >
                           <ArrowLeft className="h-3.5 w-3.5" />
-                          Back to Overview
+                          {t({ de: 'Zurück zum Überblick', en: 'Back to overview' })}
                         </button>
                         <span className="font-mono text-[11px] tabular-nums text-page-muted/75">
                           iii
@@ -449,7 +449,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                       <div className="relative z-10">
                         <div className="mb-4 flex items-center justify-between border-b border-border-hair pb-2 text-xs text-page-muted">
                           <span className="font-mono">{project.codeExcerpt.filename}</span>
-                          <span>Excerpt</span>
+                          <span>{t({ de: 'Auszug', en: 'Excerpt' })}</span>
                         </div>
 
                         <p className="font-display text-xl italic text-page-ink">
@@ -462,13 +462,13 @@ export const BookModal: React.FC<BookModalProps> = ({
 
                         <div className="mt-6 border border-border-hair bg-page-deep p-4">
                           <p className="font-display text-base font-semibold text-page-ink">
-                            Production Stack Breakdown
+                            {t({ de: 'Technik-Stack im Einsatz', en: 'Production stack breakdown' })}
                           </p>
                           <p className="mt-2 text-sm leading-relaxed text-page-muted">
                             {project.stack.join(' · ')}
                           </p>
                           <p className="mt-3 text-xs text-page-muted">
-                            Archived URL:{' '}
+                            {t({ de: 'Archivierte URL:', en: 'Archived URL:' })}{' '}
                             <span className="font-mono text-page-ink">
                               {project.liveUrl}
                             </span>
@@ -478,7 +478,7 @@ export const BookModal: React.FC<BookModalProps> = ({
 
                       <div className="relative z-10 mt-6 flex items-center justify-between border-t border-border-hair pt-3 text-xs text-page-muted">
                         <span className="font-display italic">
-                          Bound in {project.year}
+                          {t({ de: 'Gebunden', en: 'Bound in' })} {project.year}
                         </span>
                         <span className="font-mono text-[11px] tabular-nums opacity-75">
                           iv
@@ -498,12 +498,12 @@ export const BookModal: React.FC<BookModalProps> = ({
                 className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 font-medium text-ink-muted transition-colors hover:border-border-ornate hover:text-ink whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-brass" />
-                Previous Volume
+                {t({ de: 'Voriges Band', en: 'Previous volume' })}
               </button>
 
               <span className="hidden font-mono text-[11px] tabular-nums text-ink-muted sm:inline">
-                Volume {projects.findIndex((p) => p.id === project.id) + 1} of{' '}
-                {projects.length} · Arrow keys to turn
+                {t({ de: 'Band', en: 'Volume' })} {projects.findIndex((p) => p.id === project.id) + 1} {t({ de: 'von', en: 'of' })}{' '}
+                {projects.length} · {t({ de: 'Pfeiltasten zum Blättern', en: 'Arrow keys to turn' })}
               </span>
 
               <button
@@ -511,7 +511,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                 onClick={() => handleStepVolume(1)}
                 className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 font-medium text-ink-muted transition-colors hover:border-border-ornate hover:text-ink whitespace-nowrap shrink-0"
               >
-                Next Volume
+                {t({ de: 'Nächstes Band', en: 'Next volume' })}
                 <ArrowRight className="h-3.5 w-3.5 text-brass" />
               </button>
             </div>

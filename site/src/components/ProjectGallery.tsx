@@ -50,15 +50,15 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
       <div className="flex flex-col justify-between gap-6 border-b border-border-hair pb-8 lg:flex-row lg:items-end">
         <div className="max-w-xl">
           <p className="font-display text-base italic text-brass">
-            Illustrated Catalogue
+            {t({ de: 'Illustrierter Katalog', en: 'Illustrated catalogue' })}
           </p>
           <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
-            Selected Works
+            {t({ de: 'Ausgewählte Arbeiten', en: 'Selected works' })}
           </h2>
           <p className="mt-2.5 text-[15px] leading-relaxed text-ink-muted">
-            Every volume on the shelves above is indexed here. Open any entry to
-            read its monograph, or locate it directly inside the isometric
-            library.
+            {t({ de: 'Jeder Band oben im Regal ist hier verzeichnet. Öffne einen Eintrag, um', en: 'Every volume on the shelves above is indexed here. Open any entry to' })}
+            {t({ de: 'seine Monografie zu lesen, oder verorte ihn direkt in der isometrischen', en: 'read its monograph, or locate it directly inside the isometric' })}
+            {t({ de: 'Bibliothek.', en: 'library.' })}
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
           <div
             className="flex items-center gap-1 overflow-x-auto border border-border-ornate bg-surface p-1"
             role="group"
-            aria-label="Filter projects by discipline"
+            aria-label={t({ de: 'Projekte nach Disziplin filtern', en: 'Filter projects by discipline' })}
           >
             {(['all', ...PROJECT_CATEGORY_KEYS] as Array<'all' | ProjectCategory>).map((category) => {
               const active = selectedCategory === category;
@@ -95,7 +95,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
           <div
             className="inline-flex border border-border-ornate bg-surface p-1"
             role="group"
-            aria-label="Gallery view layout"
+            aria-label={t({ de: 'Ansicht der Galerie', en: 'Gallery view layout' })}
           >
             <button
               type="button"
@@ -106,10 +106,10 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                   ? 'bg-walnut text-brass-bright'
                   : 'text-ink-muted hover:text-ink'
               }`}
-              title="Grid view"
+              title={t({ de: 'Rasteransicht', en: 'Grid view' })}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              Grid
+              {t({ de: 'Raster', en: 'Grid' })}
             </button>
             <button
               type="button"
@@ -120,7 +120,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                   ? 'bg-walnut text-brass-bright'
                   : 'text-ink-muted hover:text-ink'
               }`}
-              title="Catalogue list view"
+              title={t({ de: 'Katalog-Listenansicht', en: 'Catalogue list view' })}
             >
               <List className="h-3.5 w-3.5" />
               Index
@@ -257,7 +257,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                         onClick={() => handleOpen(project)}
                         className="inline-flex items-center gap-1 text-xs font-medium text-ink transition-colors hover:text-brass whitespace-nowrap shrink-0"
                       >
-                        Open Volume
+                        {t({ de: 'Band öffnen', en: 'Open volume' })}
                         <ArrowUpRight className="h-3.5 w-3.5 text-brass" />
                       </button>
                       <button
@@ -266,7 +266,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                         className="inline-flex items-center gap-1 text-xs text-ink-muted transition-colors hover:text-brass whitespace-nowrap shrink-0"
                       >
                         <Compass className="h-3.5 w-3.5" />
-                        Locate on Shelf
+                        {t({ de: 'Im Regal verorten', en: 'Locate on shelf' })}
                       </button>
                     </div>
                   </div>
@@ -279,12 +279,12 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
         /* CATALOGUE INDEX LIST VIEW */
         <div className="mt-8 border border-border-ornate bg-surface">
           <div className="hidden grid-cols-12 gap-4 border-b border-border-hair px-6 py-3 text-xs text-ink-faint lg:grid">
-            <span className="col-span-1">Vol.</span>
-            <span className="col-span-4">Title &amp; Client</span>
-            <span className="col-span-2">Discipline</span>
-            <span className="col-span-2">Shelf Location</span>
-            <span className="col-span-1 text-right">Year</span>
-            <span className="col-span-2 text-right">Action</span>
+            <span className="col-span-1">{t({ de: 'Band', en: 'Vol.' })}</span>
+            <span className="col-span-4">{t({ de: 'Titel &amp; Auftraggeber', en: 'Title & Client' })}</span>
+            <span className="col-span-2">{t({ de: 'Disziplin', en: 'Discipline' })}</span>
+            <span className="col-span-2">{t({ de: 'Regalort', en: 'Shelf location' })}</span>
+            <span className="col-span-1 text-right">{t({ de: 'Jahr', en: 'Year' })}</span>
+            <span className="col-span-2 text-right">{t({ de: 'Aktion', en: 'Action' })}</span>
           </div>
           <ul className="divide-y divide-border-hair">
             {filtered.map((project) => (

@@ -38,6 +38,13 @@ interface CameraPreset {
   zoom: number;
 }
 
+const CAMERA_LABELS = {
+  isometric: { de: 'Isometrisch', en: 'Isometric' },
+  west: { de: 'Nordregale', en: 'North shelves' },
+  east: { de: 'Herdregale', en: 'Hearth shelves' },
+  lectern: { de: 'Lesepult', en: 'Reading desk' },
+} as const;
+
 const CAMERA_PRESETS: CameraPreset[] = [
   {
     id: 'isometric',
@@ -828,7 +835,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         ref={mountRef}
         className="absolute inset-0 h-full w-full"
         role="img"
-        aria-label="Interactive isometric gothic voxel library showcasing eight pick-up-able project books. Use the shelf index controls below to select a book with keyboard or click any gold-clasped book directly."
+        aria-label={t({ de: 'Interaktive isometrische gotische Voxel-Bibliothek mit fünf aufnehmbaren Projektbüchern. Benutze den Regal-Index unten, um ein Buch per Tastatur zu wählen, oder klicke direkt auf ein goldbeschlagenes Buch.', en: 'Interactive isometric gothic voxel library with five pick-up-able project books. Use the shelf index controls below to select a book with keyboard or click any gold-clasped book directly.' })}
       />
 
       {/* Fallback UI if WebGL fails or loses context */}
@@ -836,10 +843,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-surface p-8 text-center">
           <BookOpen className="mb-3 h-8 w-8 text-brass" />
           <p className="font-display text-2xl text-ink">
-            {contextLost ? 'Restoring Library View' : '3D Archive Unavailable'}
+            {contextLost ? t({ de: 'Bibliotheksansicht wird wiederhergestellt', en: 'Restoring library view' }) : t({ de: '3D-Archiv nicht verfügbar', en: '3D archive unavailable' })}
           </p>
           <p className="mt-2 max-w-md text-sm text-ink-muted">
-            {webglError || 'WebGL context was interrupted. Use the Shelf Index below to open any project volume.'}
+            {webglError || t({ de: 'Der WebGL-Kontext wurde unterbrochen. Benutze den Regal-Index unten, um einen Projektband zu öffnen.', en: 'The WebGL context was interrupted. Use the shelf index below to open any project volume.' })}
           </p>
         </div>
       )}
@@ -848,12 +855,12 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       <div className="pointer-events-none absolute top-4 left-4 z-10 hidden sm:block">
         <div className="border border-border-ornate/80 bg-surface/95 px-3 py-1.5 text-xs text-ink-muted">
           <span className="font-display text-sm italic text-brass">
-            {pickingId ? 'Opening volume…' : 'Click any gold-clasped book'}
+            {pickingId ? t({ de: 'Band wird geöffnet …', en: 'Opening volume…' }) : t({ de: 'Klicke auf ein goldbeschlagenes Buch', en: 'Click any gold-clasped book' })}
           </span>
           <span className="mx-2 text-border-ornate" aria-hidden="true">
             ·
           </span>
-          <span>Drag to orbit</span>
+          <span>{t({ de: 'Zum Drehen ziehen', en: 'Drag to orbit' })}</span>
         </div>
       </div>
 
@@ -899,12 +906,12 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           {dockCollapsed ? (
             <>
               <ChevronUp className="h-3.5 w-3.5 text-brass" />
-              Show Controls
+              {t({ de: 'Steuerung zeigen', en: 'Show controls' })}
             </>
           ) : (
             <>
               <ChevronDown className="h-3.5 w-3.5 text-brass" />
-              Hide Controls
+              {t({ de: 'Steuerung verbergen', en: 'Hide controls' })}
             </>
           )}
         </button>
@@ -914,10 +921,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           <div className="pointer-events-auto mb-1.5 w-full max-w-[900px] border border-border-ornate bg-surface/98 p-3 shadow-2xl">
             <div className="mb-2 flex items-center justify-between border-b border-border-hair pb-1.5">
               <span className="font-display text-base font-semibold text-ink">
-                Shelf Catalogue
+                {t({ de: 'Regalkatalog', en: 'Shelf catalogue' })}
               </span>
               <span className="text-xs text-ink-muted">
-                Select a volume to pull it from its shelf
+                {t({ de: 'Ein Band wählen, um ihn aus dem Regal zu ziehen', en: 'Select a volume to pull it from its shelf' })}
               </span>
             </div>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -978,7 +985,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
                         : 'border border-transparent text-ink-muted hover:text-ink'
                     }`}
                   >
-                    {preset.label}
+                    {t(CAMERA_LABELS[preset.id])}
                   </button>
                 );
               })}
@@ -1010,17 +1017,17 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
                 setLightingMood((m) => (m === 'candlelit' ? 'moonlit' : 'candlelit'))
               }
               className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-border-hair hover:text-ink whitespace-nowrap shrink-0"
-              title="Switch library lighting"
+              title={t({ de: 'Bibliotheksbeleuchtung umschalten', en: 'Switch library lighting' })}
             >
               {lightingMood === 'candlelit' ? (
                 <>
                   <Flame className="h-3.5 w-3.5 text-brass" />
-                  Candlelit
+                  {t({ de: 'Kerzenlicht', en: 'Candlelit' })}
                 </>
               ) : (
                 <>
                   <Moon className="h-3.5 w-3.5 text-brass" />
-                  Moonlit
+                  {t({ de: 'Mondlicht', en: 'Moonlit' })}
                 </>
               )}
             </button>
@@ -1031,17 +1038,17 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               onClick={handleToggleSound}
               className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-border-hair hover:text-ink whitespace-nowrap shrink-0"
               aria-pressed={soundEnabled}
-              title="Toggle subtle page and shelf audio"
+              title={t({ de: 'Dezente Seiten- und Regalgeräusche umschalten', en: 'Toggle subtle page and shelf audio' })}
             >
               {soundEnabled ? (
                 <>
                   <Volume2 className="h-3.5 w-3.5 text-brass" />
-                  Sound On
+                  {t({ de: 'Ton an', en: 'Sound on' })}
                 </>
               ) : (
                 <>
                   <VolumeX className="h-3.5 w-3.5" />
-                  Muted
+                  {t({ de: 'Stumm', en: 'Muted' })}
                 </>
               )}
             </button>
@@ -1051,7 +1058,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               type="button"
               onClick={onToggleTheme}
               className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-border-hair hover:text-ink whitespace-nowrap shrink-0"
-              title="Switch between Dark Obsidian and Aged Vellum theme"
+              title={t({ de: 'Zwischen dunklem Obsidian und hellem Pergament umschalten', en: 'Switch between dark obsidian and aged vellum theme' })}
             >
               {theme === 'dark' ? (
                 <>
@@ -1061,7 +1068,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               ) : (
                 <>
                   <Moon className="h-3.5 w-3.5 text-brass" />
-                  Dark
+                  {t({ de: 'Dunkel', en: 'Dark' })}
                 </>
               )}
             </button>
@@ -1071,8 +1078,8 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               type="button"
               onClick={() => applyCameraPreset('isometric')}
               className="inline-flex items-center justify-center border border-transparent p-1.5 text-ink-muted transition-colors hover:border-border-hair hover:text-ink shrink-0"
-              aria-label="Reset camera to isometric view"
-              title="Reset view"
+              aria-label={t({ de: 'Kamera auf isometrische Ansicht zurücksetzen', en: 'Reset camera to isometric view' })}
+              title={t({ de: 'Ansicht zurücksetzen', en: 'Reset view' })}
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
