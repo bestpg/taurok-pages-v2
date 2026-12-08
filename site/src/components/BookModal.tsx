@@ -8,7 +8,9 @@ import {
   X,
   BookMarked,
 } from 'lucide-react';
-import { PROJECTS, ProjectTome } from '../data/projects';
+import { CATEGORY_LABELS, ProjectTome } from '../data/projects';
+import { useContent } from '../data/useContent';
+import { useI18n } from '../i18n';
 import { CornerFiligree, QuatrefoilCrest } from './GothicFrame';
 import { ProjectPlate } from './ProjectPlate';
 import { libraryAudio } from '../lib/soundEffects';
@@ -29,6 +31,8 @@ export const BookModal: React.FC<BookModalProps> = ({
   onClose,
   onNavigate,
 }) => {
+  const { t } = useI18n();
+  const { projects } = useContent();
   const [spread, setSpread] = useState<SpreadTab>('overview');
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
@@ -49,13 +53,13 @@ export const BookModal: React.FC<BookModalProps> = ({
         libraryAudio.playBookReturn();
         onClose();
       } else if (e.key === 'ArrowRight') {
-        const idx = PROJECTS.findIndex((p) => p.id === project.id);
-        const next = PROJECTS[(idx + 1) % PROJECTS.length];
+        const idx = projects.findIndex((p) => p.id === project.id);
+        const next = projects[(idx + 1) % projects.length];
         libraryAudio.playPageFlip();
         onNavigate(next);
       } else if (e.key === 'ArrowLeft') {
-        const idx = PROJECTS.findIndex((p) => p.id === project.id);
-        const prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
+        const idx = projects.findIndex((p) => p.id === project.id);
+        const prev = projects[(idx - 1 + projects.length) % projects.length];
         libraryAudio.playPageFlip();
         onNavigate(prev);
       }
@@ -80,8 +84,8 @@ export const BookModal: React.FC<BookModalProps> = ({
 
   const handleStepVolume = (delta: number) => {
     if (!project) return;
-    const idx = PROJECTS.findIndex((p) => p.id === project.id);
-    const next = PROJECTS[(idx + delta + PROJECTS.length) % PROJECTS.length];
+    const idx = projects.findIndex((p) => p.id === project.id);
+    const next = projects[(idx + delta + projects.length) % projects.length];
     libraryAudio.playPageFlip();
     onNavigate(next);
   };
@@ -255,7 +259,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                         <div>
                           <dt className="text-page-muted">Discipline</dt>
                           <dd className="mt-0.5 font-medium text-page-ink">
-                            {project.category}
+                            {t(CATEGORY_LABELS[project.category])}
                           </dd>
                         </div>
                         <div>
@@ -281,7 +285,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                       <div className="relative z-10">
                         <div className="mb-4 flex items-center justify-between border-b border-border-hair pb-2 text-xs text-page-muted">
                           <span>Rowan Thorne Archive</span>
-                          <span className="font-display italic">{project.category}</span>
+                          <span className="font-display italic">{t(CATEGORY_LABELS[project.category])}</span>
                         </div>
 
                         <div className="flex items-start justify-between gap-4">
@@ -498,8 +502,8 @@ export const BookModal: React.FC<BookModalProps> = ({
               </button>
 
               <span className="hidden font-mono text-[11px] tabular-nums text-ink-muted sm:inline">
-                Volume {PROJECTS.findIndex((p) => p.id === project.id) + 1} of{' '}
-                {PROJECTS.length} · Arrow keys to turn
+                Volume {projects.findIndex((p) => p.id === project.id) + 1} of{' '}
+                {projects.length} · Arrow keys to turn
               </span>
 
               <button

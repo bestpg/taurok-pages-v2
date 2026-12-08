@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PROJECTS } from '../data/projects';
+import { PROJECT_VISUALS as PROJECTS } from '../data/projects';
 import {
   VoxelBatcher,
   createContactShadowTexture,

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -13,7 +13,13 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { PROJECTS, ProjectTome } from '../data/projects';
+import {
+  CATEGORY_LABELS,
+  PROJECT_VISUALS as PROJECTS,
+  ProjectTome,
+} from '../data/projects';
+import { useContent } from '../data/useContent';
+import { useI18n } from '../i18n';
 import { buildLibraryDiorama } from '../lib/libraryDiorama';
 import {
   InteractiveBookHandle,
@@ -110,6 +116,13 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
   const [pickingId, setPickingId] = useState<string | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
+
+  const { t } = useI18n();
+  const { projects: localizedProjects } = useContent();
+  const localizedById = useMemo(
+    () => new Map(localizedProjects.map((p) => [p.id, p] as const)),
+    [localizedProjects],
+  );
 
   // Refs bridging React state into the single-mount Three.js animation loop
   const activeIdRef = useRef<string | null>(activeProject?.id ?? null);
@@ -860,10 +873,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               <span>{hoveredTooltip.project.year}</span>
             </div>
             <p className="mt-0.5 font-display text-xl leading-tight font-semibold text-ink">
-              {hoveredTooltip.project.title}
+              {localizedById.get(hoveredTooltip.project.id)?.title ?? hoveredTooltip.project.title}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              {hoveredTooltip.project.category} · Click to open
+              {t(CATEGORY_LABELS[hoveredTooltip.project.category])}
             </p>
           </div>
           {/* Tiny diamond pointer tick */}
@@ -925,7 +938,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display text-sm font-semibold text-ink group-hover:text-brass">
-                      {proj.title}
+                      {localizedById.get(proj.id)?.title ?? proj.title}
                     </span>
                     <span className="block truncate text-[11px] font-mono tabular-nums text-ink-muted">
                       {proj.volume} · {proj.year}

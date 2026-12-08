@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ProjectTome } from '../data/projects';
+import { CATEGORY_LABELS, ProjectTome } from '../data/projects';
+import { useI18n } from '../i18n';
 
 interface ProjectPlateProps {
   project: ProjectTome;
@@ -17,6 +18,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
   imageClassName = '',
 }) => {
   const [failed, setFailed] = useState(false);
+  const { t } = useI18n();
 
   if (project.plateVariant === 'hearthstone-tokens') {
     return (
@@ -178,7 +180,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
         <p className="mt-1 font-display text-2xl font-semibold text-ink">
           {project.title}
         </p>
-        <p className="mt-1 text-xs text-ink-muted">{project.category}</p>
+        <p className="mt-1 text-xs text-ink-muted">{t(CATEGORY_LABELS[project.category])}</p>
       </div>
     );
   }

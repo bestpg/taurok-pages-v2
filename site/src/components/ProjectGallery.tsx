@@ -6,11 +6,13 @@ import {
   List,
 } from 'lucide-react';
 import {
-  PROJECTS,
-  PROJECT_CATEGORIES,
+  CATEGORY_LABELS,
+  PROJECT_CATEGORY_KEYS,
   ProjectCategory,
   ProjectTome,
 } from '../data/projects';
+import { useContent } from '../data/useContent';
+import { useI18n, type L10n } from '../i18n';
 import { CornerFiligree } from './GothicFrame';
 import { ProjectPlate } from './ProjectPlate';
 import { libraryAudio } from '../lib/soundEffects';
@@ -24,15 +26,15 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
   onOpenProject,
   onLocateInLibrary,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<
-    'All Works' | ProjectCategory
-  >('All Works');
+  const { t } = useI18n();
+  const { projects } = useContent();
+  const [selectedCategory, setSelectedCategory] = useState<'all' | ProjectCategory>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   const filtered = useMemo(() => {
-    if (selectedCategory === 'All Works') return PROJECTS;
-    return PROJECTS.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory]);
+    if (selectedCategory === 'all') return projects;
+    return projects.filter((p) => p.category === selectedCategory);
+  }, [selectedCategory, projects]);
 
   const handleOpen = (project: ProjectTome) => {
     libraryAudio.playBookPickup();
@@ -67,8 +69,12 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
             role="group"
             aria-label="Filter projects by discipline"
           >
-            {PROJECT_CATEGORIES.map((category) => {
+            {(['all', ...PROJECT_CATEGORY_KEYS] as Array<'all' | ProjectCategory>).map((category) => {
               const active = selectedCategory === category;
+              const label: L10n =
+                category === 'all'
+                  ? { de: 'Alle', en: 'All' }
+                  : CATEGORY_LABELS[category];
               return (
                 <button
                   key={category}
@@ -80,7 +86,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                       : 'border border-transparent text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {category}
+                  {t(label)}
                 </button>
               );
             })}
@@ -126,10 +132,10 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
       {/* Results count — clean unboxed text */}
       <div className="mt-4 flex items-center justify-between text-xs text-ink-faint font-mono tabular-nums">
         <span>
-          Showing {filtered.length} of {PROJECTS.length} bound volumes
+          {filtered.length} / {projects.length}
         </span>
         <span className="hidden sm:inline font-sans">
-          Select any card to open monograph
+          {t({ de: 'Karte öffnen, um die Monografie zu lesen', en: 'Select any card to open the monograph' })}
         </span>
       </div>
 
@@ -138,7 +144,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project, index) => {
             const isHeroSpan =
-              selectedCategory === 'All Works' && index === 0;
+              selectedCategory === 'all' && index === 0;
 
             return (
               <article
@@ -200,7 +206,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                         {project.volume}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span>{project.category}</span>
+                      <span>{t(CATEGORY_LABELS[project.category])}</span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums">
                         {project.year}
@@ -309,7 +315,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                 </div>
 
                 <div className="text-xs text-ink-muted lg:col-span-2">
-                  {project.category}
+                  {t(CATEGORY_LABELS[project.category])}
                 </div>
 
                 <div className="text-xs text-ink-faint lg:col-span-2">
