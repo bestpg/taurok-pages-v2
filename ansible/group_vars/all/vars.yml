@@ -1,0 +1,23 @@
+---
+# Non-secret configuration for the Oracle Minecraft host.
+# Secrets live only in vault.yml (ansible-vault encrypted) and are referenced
+# below via vault_* variables. Never put a literal secret in this file.
+
+minecraft_root: /opt/minecraft
+minecraft_image: "itzg/minecraft-server:java21"
+minecraft_type: AUTO_CURSEFORGE
+minecraft_cf_slug: better-mc-bmc5
+minecraft_version: LATEST
+minecraft_memory: 4G
+
+# Must match mc-pylon/wrangler.toml: [vars].MC_RCON_PORT.
+rcon_port: 25575
+
+# Security-patched cloudflared; see README.md for the minimum version.
+cloudflared_image: "cloudflare/cloudflared:2026.10.3"
+
+# Secret references. The values themselves are only in the encrypted vault.
+rcon_password: "{{ vault_rcon_password }}"
+rcon_admin_token: "{{ vault_rcon_admin_token }}"
+cloudflare_tunnel_token: "{{ vault_cloudflare_tunnel_token }}"
+worker_api_token: "{{ vault_worker_api_token }}"

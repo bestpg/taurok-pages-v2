@@ -44,6 +44,10 @@ jobs:
       - name: Build
         working-directory: site
         run: npm run build
+        env:
+          # Repository variable (not a secret): point preview/staging builds at a
+          # staging Worker. Unset falls back to https://api.taurok.com/graphql.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - name: Deploy to Cloudflare Pages
         working-directory: site

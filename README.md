@@ -4,8 +4,9 @@ Public portfolio of **Mario Taurok** — Softwareentwickler in Ausbildung (HTL W
 serverless Minecraft management API.
 
 > The repository is **public**. Assume everything committed here is world-readable.
-> Secrets live only in **Cloudflare Wrangler Secrets** (runtime) and **GitHub Actions Secrets**
-> (deployment). Nothing sensitive is ever committed.
+> Runtime secrets live in **Cloudflare Wrangler Secrets**, deployment credentials in
+> **GitHub Actions Secrets**, and local infrastructure secrets in an **ansible-vault**
+> encrypted file. Nothing sensitive is ever committed in plaintext.
 
 ---
 
@@ -15,19 +16,34 @@ serverless Minecraft management API.
 portfolio_aimaxxing/            (repo root — docs hub only)
 ├─ site/                        Static portfolio frontend (Vite + React + Three.js voxel library)
 │  ├─ src/                      Components, data, Three.js scene, DE/EN i18n dictionary
-│  ├─ public/                   Static assets (CV PDF, etc.)
+│  ├─ public/                   Static assets (CV PDF, favicon, social preview)
+│  ├─ .env.example              VITE_API_URL template (copy to .env.local)
 │  ├─ index.html
 │  ├─ vite.config.ts
 │  └─ package-lock.json
 ├─ mc-pylon/                    Cloudflare Worker: Pylon GraphQL → Minecraft RCON
-│  ├─ src/index.ts              GraphQL schema + resolvers + Bearer auth + CORS
+│  ├─ src/index.ts              GraphQL schema + resolvers + Bearer auth
+│  ├─ src/cors.ts               Origin allowlist + Pages preview hostname check
 │  ├─ src/rcon.ts               RCON protocol over TCP (transport-injectable)
 │  ├─ wrangler.toml             [vars] MC_HOST, MC_RCON_PORT; nodejs_compat; vpc_networks
 │  ├─ pylon.d.ts                Binding types
 │  └─ .dev.vars.example         Local runtime secret template
+├─ ansible/                     Local-only Oracle provisioning (never used by CI)
+│  ├─ ansible.cfg
+│  ├─ requirements.yml          community.docker + community.general
+│  ├─ inventory/hosts.yml       Oracle host + ansible_user
+│  ├─ group_vars/all/
+│  │  ├─ vars.yml               Non-secret configuration
+│  │  └─ vault.yml              ansible-vault encrypted secrets
+│  ├─ playbooks/
+│  │  ├─ minecraft.yml          Docker Compose: Minecraft + cloudflared
+│  │  ├─ secrets.yml            Publishes Worker secrets over stdin (or prints commands)
+│  │  └─ templates/docker-compose.yml.j2
 ├─ .github/workflows/
+│  ├─ ci.yml                    Lint + build on every PR/push (no deploy)
 │  ├─ deploy-site.yml           Cloudflare Pages deploy
 │  └─ deploy-worker.yml         Cloudflare Worker deploy
+├─ .gitattributes               LF line endings for the Windows/Oracle split
 ├─ .gitignore
 └─ README.md                    (this file)
 ```
@@ -43,7 +59,7 @@ output of `site/` (`site/dist`).
                          ┌───────────────────────────────┐
    Browser  ──HTTPS──▶   │  Cloudflare Pages             │   site/  (static, DE/EN i18n)
                          └───────────────────────────────┘
-                                     │  fetch (Bearer token)
+                                     │  fetch (Bearer token only for mutations)
                                      ▼
                          ┌───────────────────────────────┐
                          │  Cloudflare Worker  mc-pylon  │   api.taurok.com/graphql
@@ -63,17 +79,31 @@ output of `site/` (`site/dist`).
                          └───────────────────────────────┘
 ```
 
-### Why a VPC Network binding (not plain `connect()`)
+### Why a VPC Network binding is required
 
 `connect()` from `cloudflare:sockets` **refuses Cloudflare IPs, `localhost`, and private IPs**.
 Because the Oracle host is behind the Cloudflare proxy (orange cloud), a Tunnel hostname
-(`api.taurok.com`, `*.cfargotunnel.com`) resolves to Cloudflare IPs — so a Worker calling
-`connect("api.taurok.com", 25575)` is rejected with *"cannot connect to the specified address"*.
+(`rcon.internal.taurok.com`, `*.cfargotunnel.com`) resolves to Cloudflare IPs — so a Worker
+calling `connect("rcon.internal.taurok.com", 25575)` is rejected with *"cannot connect to the
+specified address"*.
 
-The supported path is a **Workers VPC Network binding**, which is built for
-"Worker → Tunnel → private TCP service" and supports plaintext TCP (which RCON needs). The
-code calls `env.MC_NETWORK.connect(...)` when the binding exists and otherwise falls back to
-`cloudflare:sockets` (handy for local development).
+The supported production path is a **Workers VPC Network binding**, built for
+"Worker → Tunnel → private TCP service". `mc-pylon/wrangler.toml` enables it:
+
+```toml
+[[vpc_networks]]
+binding = "MC_NETWORK"
+network_id = "cf1:network"   # the account's default virtual network
+remote = true
+```
+
+`cf1:network` selects the account's default virtual network; use
+`cf1:vnet:<VIRTUAL_NETWORK_UUID>` to pin a specific virtual network instead. The Worker calls
+`env.MC_NETWORK.connect(...)` when the binding exists and otherwise falls back to
+`cloudflare:sockets` for local development.
+
+`npx wrangler deploy --dry-run` (Wrangler 4) must list both `env.MC_NETWORK` and the
+`MC_HOST`/`MC_RCON_PORT` vars; if the VPC binding is missing, production RCON calls fail.
 
 ### Runtime notes (Worker vs. the original Node worker)
 
@@ -82,10 +112,25 @@ The original `mc-pylon` ran **on the VM** and used `systemctl` / `ps` (uptime) a
 
 - `uptime` is **not** exposed here.
 - `motd` is served from the optional `MC_MOTD` var (`[vars]`).
-- `version` is read from the RCON `version` command.
+- `version` is read from the RCON `version` command and cached for 60 seconds.
 
-Read-only queries (`players`, `serverStatus`, `version`) are public; every command/mutation
-requires `Authorization: Bearer <API_TOKEN>`.
+Read-only queries (`players`, `serverStatus`, `version`) are public; every mutation
+(`command`, `say`, `setWeather`, `kick`) requires `Authorization: Bearer <API_TOKEN>`.
+Arguments to `command`, `say`, and `kick` reject CR/LF to prevent RCON command injection.
+
+#### CORS allowlist
+
+`mc-pylon/src/index.ts` allows these origins:
+
+- `https://taurok.com` — production custom domain
+- `https://www.taurok.com` — production `www`
+- `https://staging.taurok.com` — staging custom domain
+- `https://taurok.pages.dev` and `https://*.taurok.pages.dev` — Pages production and previews
+  (the hostname is parsed and must end at the exact `taurok.pages.dev` label boundary)
+- `http://localhost:3000`, `http://127.0.0.1:3000`, `http://localhost:5173`,
+  `http://127.0.0.1:5173` — local development
+
+Unknown origins get no `Access-Control-Allow-Origin` header.
 
 ---
 
@@ -93,8 +138,10 @@ requires `Authorization: Bearer <API_TOKEN>`.
 
 - Node.js 20+ and npm
 - A Cloudflare account with the `taurok.com` zone
-- `wrangler` (invoked via `npx`)
+- `wrangler` (invoked via `npx`, currently Wrangler 4)
 - Access to the Oracle host running the Minecraft server and `cloudflared`
+- For `ansible/`: a Linux/WSL/macOS control node (Ansible does not support Windows as a
+  control node) and `ansible-core`
 
 > On Windows, if PowerShell blocks `npm.ps1`, call `npm.cmd` / `npx.cmd` or run through `cmd /c`.
 
@@ -107,8 +154,19 @@ requires `Authorization: Bearer <API_TOKEN>`.
 ```bash
 cd site
 npm install
-npm run dev          # Vite dev server
+cp .env.example .env.local    # optional: point at a staging Worker
+npm run dev                   # Vite dev server on http://localhost:3000
 ```
+
+`VITE_API_URL` is read at build time:
+
+```ts
+const API_URL = import.meta.env.VITE_API_URL || 'https://api.taurok.com/graphql';
+```
+
+If it is unset, the production Worker URL is used. The same value drives the console and the
+`mc-pylon` project card (`site/src/data/projects.ts`). The visual design and DE/EN toggle are
+unchanged.
 
 ### Worker (`mc-pylon/`)
 
@@ -116,10 +174,16 @@ npm run dev          # Vite dev server
 cd mc-pylon
 npm install
 cp .dev.vars.example .dev.vars   # then fill in MC_RCON_PASSWORD and API_TOKEN
-npm run dev                      # Pylon + wrangler dev (prints the local URL)
+npm run dev                      # Pylon + `wrangler dev --local` (prints the local URL)
+npm run lint                     # tsc --noEmit
 ```
 
-Non-secret values (`MC_HOST`, `MC_RCON_PORT`) live in `mc-pylon/wrangler.toml` under `[vars]`.
+`--local` disables the remote VPC binding locally, so `connector()` falls back to
+`cloudflare:sockets` while developing. To exercise the real VPC path, run
+`npx wrangler dev` with a `CLOUDFLARE_API_TOKEN`.
+
+Non-secret values (`MC_HOST`, `MC_RCON_PORT`, `MC_MOTD`) live in
+`mc-pylon/wrangler.toml` under `[vars]`.
 
 ---
 
@@ -145,8 +209,55 @@ Create **two least-privilege tokens** in the Cloudflare dashboard (do not reuse 
 | `CLOUDFLARE_WORKERS_TOKEN`  | Account → Workers Scripts:Edit | `deploy-worker.yml` |
 | `CLOUDFLARE_ACCOUNT_ID`     | (account id, not a secret)     | both                |
 
-Add them under **Repo → Settings → Secrets and variables → Actions**. Workflows fail fast if a
-required secret is missing.
+Add them under **Repo → Settings → Secrets and variables → Actions → Secrets**. Workflows fail
+fast if a required secret is missing.
+
+The Pages build also reads a **repository variable** (not a secret), under
+**Settings → Secrets and variables → Actions → Variables**:
+
+| Variable name   | Purpose                                       |
+| --------------- | --------------------------------------------- |
+| `VITE_API_URL`  | Point preview/staging builds at a staging API |
+
+Unset `VITE_API_URL` falls back to `https://api.taurok.com/graphql`.
+
+### Local infrastructure secrets (Ansible Vault decision)
+
+This repo deliberately uses **Ansible Vault** as the local source of truth for the four
+infrastructure secrets:
+
+- `vault_rcon_password`
+- `vault_rcon_admin_token`
+- `vault_cloudflare_tunnel_token`
+- `vault_worker_api_token`
+
+`ansible/group_vars/all/vars.yml` references them as `rcon_password`,
+`rcon_admin_token`, `cloudflare_tunnel_token`, and `worker_api_token`.
+Wrangler Secrets are the **runtime delivery target** (not a second source of truth), and
+GitHub Actions Secrets hold only the deploy tokens. There is no plaintext duplicate in git.
+
+`ansible/group_vars/all/vault.yml` is **AES256 ciphertext** and is safe to commit. The vault
+password is never committed: use a local `ansible/.vault_pass` (git-ignored) or enter it at the
+prompt. CI never decrypts or runs the vault.
+
+```bash
+cd ansible
+
+# Read / edit the committed ciphertext without writing plaintext to the repo:
+ansible-vault view group_vars/all/vault.yml
+ansible-vault edit group_vars/all/vault.yml
+
+# If you ever recreate the file from plaintext, encrypt it once:
+ansible-vault encrypt group_vars/all/vault.yml
+
+# Optional convenience (the file is git-ignored):
+export ANSIBLE_VAULT_PASSWORD_FILE=./.vault_pass
+```
+
+`ansible.cfg` intentionally does **not** set `vault_password_file`, so `ansible-vault view`
+prompts unless you export the variable above. On a Windows/WSL bind mount, files may appear
+executable; if Ansible complains that the password file is a script, copy it into the Linux
+filesystem and `chmod 600` it (or just use the interactive prompt).
 
 ---
 
@@ -159,7 +270,8 @@ cloudflared tunnel login
 cloudflared tunnel create mc-rcon
 ```
 
-Configure ingress (`~/.cloudflared/config.yml`) to reach the local RCON port:
+Configure ingress to reach the local RCON port (the compose service publishes RCON on the host
+loopback only):
 
 ```yaml
 tunnel: <TUNNEL_ID>
@@ -176,43 +288,122 @@ sudo cloudflared service install
 sudo systemctl enable --now cloudflared
 ```
 
+`ansible/playbooks/minecraft.yml` runs `cloudflared` with `network_mode: host` and a
+dashboard-managed token, so the tunnel can reach `127.0.0.1:25575` without publishing it.
+
 ### 2. Workers VPC Network
 
-In the Cloudflare dashboard, create a **Workers VPC Network** bound to the tunnel above, then add
-its binding to `mc-pylon/wrangler.toml`:
+The binding is already enabled in `mc-pylon/wrangler.toml` with `network_id = "cf1:network"`.
+For a dedicated virtual network, replace it with `cf1:vnet:<VIRTUAL_NETWORK_UUID>` from the
+Cloudflare dashboard.
 
-```toml
-[[vpc_networks]]
-binding = "MC_NETWORK"
-network_id = "cf1:network"   # replace with the id shown in the dashboard
-remote = true
-```
-
-Set `MC_HOST` in `[vars]` to the tunnel hostname the network can reach (e.g.
-`rcon.internal.taurok.com`) and `MC_RCON_PORT` to `25575`.
+Set `MC_HOST` in `[vars]` to the tunnel hostname (`rcon.internal.taurok.com`) and
+`MC_RCON_PORT` to `25575`.
 
 > **cloudflared version:** ensure `cloudflared` is **>= 2026.10.2** (2026.10.3 on macOS
-> non-Homebrew). Older versions trust compromised eMudhra certificates.
+> non-Homebrew). Older versions trust compromised eMudhra certificates. The compose template
+> pins `cloudflare/cloudflared:2026.10.3`.
+
+---
+
+## Oracle provisioning (local-only Ansible)
+
+`ansible/` is never referenced by CI. It provisions Docker, the Minecraft container, and
+`cloudflared` on the Oracle host.
+
+```bash
+cd ansible
+ansible-galaxy collection install -r requirements.yml
+
+# Let lint/syntax-check decrypt the vault non-interactively (file is git-ignored):
+export ANSIBLE_VAULT_PASSWORD_FILE=./.vault_pass
+
+# Lint + parse the playbooks locally:
+ansible-lint
+ansible-playbook --syntax-check playbooks/minecraft.yml
+ansible-playbook --syntax-check playbooks/secrets.yml
+
+# Provision (Ansible must run on Linux/WSL/macOS):
+export ORACLE_SSH_HOST=<oracle-ip-or-dns>
+export ORACLE_SSH_USER=ubuntu
+ansible-playbook playbooks/minecraft.yml -K
+```
+
+`playbooks/secrets.yml` publishes the Worker runtime secrets with `wrangler secret put` over
+stdin (never as a command-line argument and never echoed). By default it only prints the exact
+manual commands:
+
+```bash
+ansible-playbook playbooks/secrets.yml
+# or, with CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID exported:
+ansible-playbook playbooks/secrets.yml -e publish_worker_secrets=true
+```
+
+The Minecraft compose file maps RCON to `127.0.0.1:25575` only, and the playbook explicitly
+denies public TCP/25575 in UFW. Keep Oracle Security Lists / iptables aligned with that.
 
 ---
 
 ## CI/CD
 
-| Workflow            | Trigger                     | Steps                                                             |
-| ------------------- | --------------------------- | ---------------------------------------------------------------- |
-| `deploy-site.yml`   | push to `main` (`site/**`)  | `npm ci` → `npm run build` → `wrangler pages deploy dist` (`taurok`) |
-| `deploy-worker.yml` | push to `main` (`mc-pylon/**`) | `npm ci` → `npm run build` → `wrangler deploy`                |
+| Workflow            | Trigger                       | Steps                                                              |
+| ------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `ci.yml`            | pull_request + push `main`    | `npm ci` → `npm run lint` → `npm run build` for both packages       |
+| `deploy-site.yml`   | push to `main` (`site/**`)    | `npm ci` → `npm run build` → `wrangler pages deploy dist` (`taurok`) |
+| `deploy-worker.yml` | push to `main` (`mc-pylon/**`) | `npm ci` → `npm run build` → `wrangler deploy`                     |
 
-No long-lived tokens are stored in the repo; both workflows read GitHub Actions Secrets.
+Both deploy workflows are path-filtered, expose `workflow_dispatch`, and use a per-workflow
+`concurrency` group with `cancel-in-progress: true`. No long-lived tokens are stored in the
+repo; the deploy workflows read GitHub Actions Secrets. `ci.yml` uses no secrets and never
+deploys.
 
 ---
 
 ## Staging → production cutover
 
 1. Deploy the new site to a preview (`*.pages.dev`) or `staging.taurok.com` first.
-2. Validate the voxel library, the DE/EN toggle, and the live API integration on staging.
-3. Only after sign-off, point `taurok.com` at the new Pages project via DNS.
-4. Keep the old site reachable during the migration window, then decommission it.
+2. Set the `VITE_API_URL` repository variable to the staging Worker during validation.
+3. Validate the voxel library, the DE/EN toggle, and the live API integration on staging.
+4. Only after sign-off, point `taurok.com` at the new Pages project via DNS.
+5. Keep the old site reachable during the migration window, then decommission it.
+
+---
+
+## Public-repo hygiene
+
+- `.gitattributes` uses `* text=auto eol=lf` so Windows checkouts and the Oracle host agree.
+- `site/src/assets/images/real/Christmaspage.webp` is the compressed (WebP) replacement for the
+  old 1.5 MB PNG.
+- `site/index.html` includes a favicon, canonical URL, `og:url`, `og:image`, and a pre-paint
+  script that applies the persisted `taurok.lang` locale to `<html lang>`.
+- The published CV is intentionally a static download and contains no phone number or street
+  address.
+- Never commit `.env`, `.dev.vars`, `secrets.env`, `*.vault_pass`, `.vault_pass`, private keys,
+  or any plaintext secret.
+
+---
+
+## Git identity & signing
+
+Repo-local only (never `--global`):
+
+```bash
+git config --local user.name  "Mario Taurok"
+git config --local user.email "247408959+bestpg@users.noreply.github.com"
+```
+
+Optional SSH commit signing (upload the public key to GitHub as a **Signing Key** and add it to
+your `allowed_signers` file):
+
+```bash
+git config --local gpg.format ssh
+git config --local user.signingkey ~/.ssh/id_ed25519.pub
+git config --local commit.gpgsign true
+```
+
+If CI ever creates commits, use
+`github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>`.
+Existing history is not rewritten.
 
 ---
 

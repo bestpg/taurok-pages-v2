@@ -1,0 +1,37 @@
+# Rendered by ansible/playbooks/minecraft.yml. Do not edit on the host.
+services:
+  minecraft:
+    image: "{{ minecraft_image }}"
+    container_name: minecraft
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    env_file:
+      - .env
+    environment:
+      EULA: "TRUE"
+      TYPE: "{{ minecraft_type }}"
+      CF_SLUG: "{{ minecraft_cf_slug }}"
+      VERSION: "{{ minecraft_version }}"
+      MEMORY: "{{ minecraft_memory }}"
+      ENABLE_RCON: "true"
+      RCON_PORT: "{{ rcon_port }}"
+    ports:
+      - "25565:25565"
+      # RCON is reachable only from the host loopback, never from the public IP.
+      - "127.0.0.1:{{ rcon_port }}:{{ rcon_port }}"
+    volumes:
+      - ./data:/data
+
+  cloudflared:
+    image: "{{ cloudflared_image }}"
+    container_name: cloudflared
+    restart: unless-stopped
+    # Host networking lets the tunnel reach 127.0.0.1:25575 without publishing it.
+    network_mode: host
+    env_file:
+      - .env
+    # $$ is escaped for Compose; the container shell expands the token from .env.
+    command: tunnel --no-autoupdate run --token "$${CLOUDFLARE_TUNNEL_TOKEN}"
+    depends_on:
+      - minecraft

@@ -3,7 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply the persisted i18n locale before paint; the React provider keeps
+      // <html lang> in sync afterwards. German stays the no-JS/default fallback.
+      (function () {
+        try {
+          var lang = localStorage.getItem('taurok.lang');
+          if (lang === 'de' || lang === 'en') document.documentElement.lang = lang;
+        } catch (error) {}
+      })();
+    </script>
     <title>Mario Taurok — Softwareentwickler &amp; Archiv</title>
+    <link rel="canonical" href="https://taurok.com/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#120d09" />
     <meta
       name="description"
       content="Portfolio von Mario Taurok — Softwareentwickler in Ausbildung (HTL Wien West). Projekte aus Linux, C#, Webentwicklung und mehr, präsentiert in einer interaktiven Voxel-Bibliothek."
@@ -14,7 +27,17 @@
       content="Portfolio von Mario Taurok — Projekte aus Linux, C#, Webentwicklung und mehr in einer interaktiven Voxel-Bibliothek."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://taurok.com/" />
+    <meta property="og:site_name" content="Mario Taurok" />
+    <meta property="og:image" content="https://taurok.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Vorschau des Portfolios von Mario Taurok — interaktive Voxel-Bibliothek"
+    />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://taurok.com/og-image.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

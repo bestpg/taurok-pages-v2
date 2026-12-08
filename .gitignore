@@ -43,5 +43,9 @@ Thumbs.db
 .temp/
 .cache/
 
+# ---- Ansible local state (collections/roles are installed, not vendored) ----
+ansible/collections/
+ansible/roles/
+
 # ---- Local reference template (not tracked) ----
 codex-dev-portfolio/

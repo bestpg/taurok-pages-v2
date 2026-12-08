@@ -3,6 +3,10 @@ import minecraftImg from '../assets/images/real/minecraft.webp';
 import portfolioV1Img from '../assets/images/real/web-view.webp';
 import portfolioV2Img from '../assets/images/real/portfolio-v2.jpg';
 
+// Same build-time override as the console: Pages repo variable VITE_API_URL,
+// falling back to the production Worker for local/dev builds.
+const API_URL = import.meta.env.VITE_API_URL || 'https://api.taurok.com/graphql';
+
 // ---------------------------------------------------------------------------
 // Public shape consumed by the UI. Text fields are plain strings because they
 // are resolved for the active language before rendering (see getProjects).
@@ -439,7 +443,7 @@ export const l = (v: L10n, lang: 'de' | 'en') => v[lang];`,
       de: 'Architektur-Diagramm der mc-pylon GraphQL-API',
       en: 'Architecture diagram of the mc-pylon GraphQL API',
     },
-    liveUrl: 'https://api.taurok.com/graphql',
+    liveUrl: API_URL,
     sourceUrl: 'https://github.com/bestpg/portfolio',
     book: {
       zone: 'lectern',

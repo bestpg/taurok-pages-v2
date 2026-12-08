@@ -1,7 +1,7 @@
 #:schema node_modules/wrangler/config-schema.json
 name = "mc-pylon"
 main = ".pylon/index.js"
-compatibility_date = "2025-05-01"
+compatibility_date = "2026-12-08"
 # Required for the TCP socket API (connect from "cloudflare:sockets").
 compatibility_flags = ["nodejs_compat"]
 
@@ -9,8 +9,10 @@ compatibility_flags = ["nodejs_compat"]
 #   wrangler secret put MC_RCON_PASSWORD
 #   wrangler secret put API_TOKEN
 [vars]
-# Hostname (through the Cloudflare Tunnel) and port of the Minecraft RCON listener.
-MC_HOST = "mc.example.com"
+# Hostname of the RCON listener behind the Cloudflare Tunnel, and the local
+# (loopback-only on the Oracle host) RCON port. Replace this hostname if your
+# tunnel ingress uses a different one; it must match `cloudflared` ingress.
+MC_HOST = "rcon.internal.taurok.com"
 MC_RCON_PORT = "25575"
 # Optional: shown by the `serverStatus` query. Cannot be read from server.properties
 # on the Workers runtime, so set it here if you want it advertised.
@@ -18,9 +20,12 @@ MC_MOTD = ""
 
 # Workers VPC Network binding. REQUIRED in production when the RCON host is behind
 # the Cloudflare proxy / Tunnel: Workers cannot connect() to Cloudflare IPs, so the
-# socket must be opened via `env.MC_NETWORK.connect(...)`. Uncomment and set the
-# network binding created in the Cloudflare dashboard.
-# [[vpc_networks]]
-# binding = "MC_NETWORK"
-# network_id = "cf1:network"
-# remote = true
+# socket must be opened via `env.MC_NETWORK.connect(...)`.
+#
+# `cf1:network` selects the account's default virtual network (Cloudflare Mesh /
+# Tunnel). To pin a specific virtual network instead, use
+# `cf1:vnet:<VIRTUAL_NETWORK_UUID>` from the Cloudflare dashboard.
+[[vpc_networks]]
+binding = "MC_NETWORK"
+network_id = "cf1:network"
+remote = true

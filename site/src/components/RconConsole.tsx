@@ -3,7 +3,16 @@ import { CornerDownLeft, Plug, RotateCcw, Terminal } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { GothicFrame } from './GothicFrame';
 
-const API_URL = 'https://api.taurok.com/graphql';
+// Build-time override (Cloudflare Pages repo variable VITE_API_URL), with the
+// production API as the fallback for local development and production builds.
+const API_URL = import.meta.env.VITE_API_URL || 'https://api.taurok.com/graphql';
+const API_HOST = (() => {
+  try {
+    return new URL(API_URL).host;
+  } catch {
+    return API_URL;
+  }
+})();
 
 type EntryKind = 'system' | 'command' | 'response' | 'error';
 interface Entry {
@@ -91,7 +100,7 @@ export const RconConsole: React.FC = () => {
 
   // Initial greeting + first live status probe.
   useEffect(() => {
-    push('system', tr('Verbinde mit api.taurok.com …', 'Connecting to api.taurok.com …'));
+    push('system', tr(`Verbinde mit ${API_HOST} …`, `Connecting to ${API_HOST} …`));
     void fetchStatus(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -187,7 +196,7 @@ export const RconConsole: React.FC = () => {
               {tr('Minecraft-Konsole', 'Minecraft console')}
             </h2>
             <p className="truncate text-[11px] text-ink-faint">
-              {tr('Live-Status über api.taurok.com', 'Live status via api.taurok.com')}
+              {tr(`Live-Status über ${API_HOST}`, `Live status via ${API_HOST}`)}
             </p>
           </div>
         </div>

@@ -17,7 +17,8 @@ declare module "@getcronit/pylon" {
      * Typed loosely: the VPC binding API is newer than the bundled workers-types.
      */
     MC_NETWORK?: {
-      connect: (address: { hostname: string; port: number }) => unknown;
+      /** Workers VPC binding: opens a TCP socket to a "host:port" string. */
+      connect: (address: string) => unknown;
     };
   }
 

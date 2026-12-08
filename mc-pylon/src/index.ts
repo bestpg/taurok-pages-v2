@@ -10,27 +10,60 @@
 import { app, getContext, ServiceError } from "@getcronit/pylon";
 import { cors } from "hono/cors";
 import { rconCommand, RconOptions, Connector } from "./rcon";
-
-const CORS_ORIGINS = [
-  "https://taurok.com",
-  "https://www.taurok.com",
-  "https://staging.taurok.com",
-  // local development
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-];
+import { corsOrigin } from "./cors";
 
 app.use(
   "*",
   cors({
-    origin: CORS_ORIGINS,
+    origin: corsOrigin,
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     maxAge: 86400,
   }),
 );
+
+function hasValidBearer(
+  header: string | undefined,
+  expected: string | undefined,
+): boolean {
+  return Boolean(expected) && header === `Bearer ${expected}`;
+}
+
+/**
+ * Pylon serialises resolver errors as HTTP 200 GraphQL errors. Return a real
+ * HTTP 401 for unauthenticated mutation POSTs (queries remain public). The
+ * resolver-level requireAuth() below is still the authoritative check.
+ */
+app.use("/graphql", async (c, next) => {
+  if (c.req.method !== "POST") return next();
+
+  const expected = c.env.API_TOKEN;
+  if (hasValidBearer(c.req.header("Authorization"), expected)) return next();
+
+  const body = (await c.req.raw
+    .clone()
+    .json()
+    .catch(() => null)) as { query?: unknown } | null;
+  const query = typeof body?.query === "string" ? body.query : "";
+  const operation = query
+    .replace(/^\uFEFF/, "")
+    .replace(/^(?:\s+|#[^\n\r]*(?:\r?\n|$))*/, "");
+  if (!/^(mutation|subscription)\b/.test(operation)) return next();
+
+  c.header("WWW-Authenticate", "Bearer");
+  return c.json(
+    {
+      errors: [
+        {
+          message: "Unauthorized",
+          extensions: { statusCode: 401, code: "UNAUTHORIZED" },
+        },
+      ],
+      data: null,
+    },
+    401,
+  );
+});
 
 /**
  * Prefer a Workers VPC Network binding when present. Workers cannot `connect()`
@@ -40,7 +73,9 @@ app.use(
 function connector(): Connector | undefined {
   const network = (getContext().env as Record<string, any>).MC_NETWORK;
   if (!network || typeof network.connect !== "function") return undefined;
-  return (address) => network.connect(address);
+  // The VPC binding takes a "host:port" string, unlike the cloudflare:sockets
+  // connect() overload that also accepts a SocketAddress object.
+  return (address) => network.connect(`${address.hostname}:${address.port}`);
 }
 
 function rconOptions(): RconOptions {
@@ -55,9 +90,7 @@ function rconOptions(): RconOptions {
 
 function requireAuth(): void {
   const ctx = getContext();
-  const expected = ctx.env.API_TOKEN;
-  const header = ctx.req.header("Authorization");
-  if (!expected || header !== `Bearer ${expected}`) {
+  if (!hasValidBearer(ctx.req.header("Authorization"), ctx.env.API_TOKEN)) {
     throw new ServiceError("Unauthorized", {
       statusCode: 401,
       code: "UNAUTHORIZED",
@@ -68,6 +101,20 @@ function requireAuth(): void {
 /** Remove Minecraft formatting codes (§a, §l, …). */
 function stripCodes(value: string): string {
   return value.replace(/§./g, "");
+}
+
+/**
+ * RCON is line-oriented. Reject carriage returns and line feeds so a single
+ * GraphQL argument cannot smuggle a second server command into the packet.
+ */
+function assertSingleLine(value: string, field: string): string {
+  if (value.includes("\r") || value.includes("\n")) {
+    throw new ServiceError(`${field} must not contain CR or LF`, {
+      statusCode: 400,
+      code: "INVALID_INPUT",
+    });
+  }
+  return value;
 }
 
 // Names + online/max parsed from `/list` (strips EssentialsX group prefixes).
@@ -144,15 +191,25 @@ function parseVersion(raw: string): string | null {
   return first;
 }
 
-let versionCache: string | null = null;
+// Cache the RCON `version` response briefly instead of forever: a server
+// upgrade should show up without a Worker redeploy, but repeated page loads
+// should not open an RCON socket each time.
+const VERSION_TTL_MS = 60_000;
+const VERSION_ERROR_TTL_MS = 10_000;
+let versionCache: { value: string | null; expiresAt: number } | null = null;
+
 async function fetchVersion(): Promise<string | null> {
-  if (versionCache) return versionCache;
+  const now = Date.now();
+  if (versionCache && versionCache.expiresAt > now) return versionCache.value;
   try {
-    versionCache = parseVersion(
+    const value = parseVersion(
       await rconCommand({ ...rconOptions(), timeoutMs: 9000 }, "version"),
     );
-    return versionCache;
+    versionCache = { value, expiresAt: now + VERSION_TTL_MS };
+    return value;
   } catch {
+    // Retry sooner after a failure, but avoid hammering an offline server.
+    versionCache = { value: null, expiresAt: now + VERSION_ERROR_TTL_MS };
     return null;
   }
 }
@@ -189,16 +246,22 @@ export const graphql = {
     players: () => playersDetailed(),
     serverStatus: () => serverStatus(),
     version: () => fetchVersion(),
-    // Authenticated
-    command: (cmd: string) => {
-      requireAuth();
-      return rconCommand(rconOptions(), cmd).then(stripCodes);
-    },
   },
   Mutation: {
+    // Authenticated: arbitrary command execution is a mutation, not a query.
+    command: (cmd: string) => {
+      requireAuth();
+      return rconCommand(
+        rconOptions(),
+        assertSingleLine(cmd, "command"),
+      ).then(stripCodes);
+    },
     say: (message: string) => {
       requireAuth();
-      return rconCommand(rconOptions(), `say ${message}`).then(stripCodes);
+      return rconCommand(
+        rconOptions(),
+        `say ${assertSingleLine(message, "message")}`,
+      ).then(stripCodes);
     },
     setWeather: (type: "clear" | "rain" | "thunder") => {
       requireAuth();
@@ -206,9 +269,13 @@ export const graphql = {
     },
     kick: (player: string, reason?: string) => {
       requireAuth();
-      return rconCommand(rconOptions(), `kick ${player}${reason ? " " + reason : ""}`).then(
-        stripCodes,
-      );
+      const safePlayer = assertSingleLine(player, "player");
+      const safeReason =
+        reason === undefined ? undefined : assertSingleLine(reason, "reason");
+      return rconCommand(
+        rconOptions(),
+        `kick ${safePlayer}${safeReason ? " " + safeReason : ""}`,
+      ).then(stripCodes);
     },
   },
 };

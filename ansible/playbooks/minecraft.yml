@@ -1,0 +1,94 @@
+---
+- name: Provision Minecraft server and Cloudflare Tunnel
+  hosts: minecraft
+  become: true
+  gather_facts: true
+  vars_files:
+    - ../group_vars/all/vars.yml
+    - ../group_vars/all/vault.yml
+
+  tasks:
+    - name: Install Docker, Compose plugin and firewall tooling
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - docker.io
+          - docker-compose-v2
+          - ufw
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure Docker is enabled and running
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Add the admin user to the docker group
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+    - name: Create Minecraft directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0750"
+      loop:
+        - "{{ minecraft_root }}"
+        - "{{ minecraft_root }}/data"
+
+    - name: Render the Docker Compose file
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/templates/docker-compose.yml.j2"
+        dest: "{{ minecraft_root }}/docker-compose.yml"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0640"
+
+    - name: Render the root-only environment file with runtime secrets
+      ansible.builtin.copy:
+        content: |
+          RCON_PASSWORD={{ rcon_password }}
+          CLOUDFLARE_TUNNEL_TOKEN={{ cloudflare_tunnel_token }}
+        dest: "{{ minecraft_root }}/.env"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Start Minecraft and cloudflared
+      community.docker.docker_compose_v2:
+        project_src: "{{ minecraft_root }}"
+        state: present
+        pull: missing
+        recreate: auto
+
+    - name: Firewall — allow SSH
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+
+    - name: Firewall — allow the Minecraft game port
+      community.general.ufw:
+        rule: allow
+        port: "25565"
+        proto: tcp
+
+    - name: Firewall — explicitly deny public RCON
+      community.general.ufw:
+        rule: deny
+        port: "{{ rcon_port }}"
+        proto: tcp
+
+    - name: Firewall — enable with default deny incoming
+      community.general.ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
