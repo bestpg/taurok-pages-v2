@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--theme-canvas);
+  --color-surface: var(--theme-surface);
+  --color-surface-raised: var(--theme-surface-raised);
+  --color-surface-inset: var(--theme-surface-inset);
+  --color-ink: var(--theme-ink);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-ink-faint: var(--theme-ink-faint);
+  --color-walnut: var(--theme-walnut);
+  --color-brass: var(--theme-brass);
+  --color-brass-bright: var(--theme-brass-bright);
+  --color-brass-dim: var(--theme-brass-dim);
+  --color-border-hair: var(--theme-border-hair);
+  --color-border-ornate: var(--theme-border-ornate);
+  --color-page: var(--theme-page);
+  --color-page-deep: var(--theme-page-deep);
+  --color-page-ink: var(--theme-page-ink);
+  --color-page-muted: var(--theme-page-muted);
+  --color-oxblood: var(--theme-oxblood);
+  --color-moss: var(--theme-moss);
+}
+
+:root {
+  /* Aged Vellum (Optional Light Theme) */
+  --theme-canvas: #f2ebe0;
+  --theme-surface: #e9dfd0;
+  --theme-surface-raised: #f8f3ea;
+  --theme-surface-inset: #dfd3c1;
+  --theme-ink: #1e1611;
+  --theme-ink-muted: #524337;
+  --theme-ink-faint: #756252;
+  --theme-walnut: #3b281c;
+  --theme-brass: #8c6827;
+  --theme-brass-bright: #a67d30;
+  --theme-brass-dim: #b69a67;
+  --theme-border-hair: rgba(68, 47, 32, 0.22);
+  --theme-border-ornate: rgba(140, 104, 39, 0.48);
+  --theme-page: #f7f1e5;
+  --theme-page-deep: #ece2cf;
+  --theme-page-ink: #1f1712;
+  --theme-page-muted: #59493b;
+  --theme-oxblood: #6e2620;
+  --theme-moss: #2b4a36;
+}
+
+.dark {
+  /* Candlelit Obsidian & Walnut (Default Theme) */
+  --theme-canvas: #0d0907;
+  --theme-surface: #15100c;
+  --theme-surface-raised: #1d1611;
+  --theme-surface-inset: #0a0705;
+  --theme-ink: #ebe2d3;
+  --theme-ink-muted: #afa08c;
+  --theme-ink-faint: #84735f;
+  --theme-walnut: #2d2017;
+  --theme-brass: #c8a45c;
+  --theme-brass-bright: #e0be78;
+  --theme-brass-dim: #7b6133;
+  --theme-border-hair: rgba(200, 164, 92, 0.17);
+  --theme-border-ornate: rgba(200, 164, 92, 0.42);
+  --theme-page: #19130e;
+  --theme-page-deep: #120d0a;
+  --theme-page-ink: #ebe2d3;
+  --theme-page-muted: #b0a08c;
+  --theme-oxblood: #8c3a32;
+  --theme-moss: #486b53;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink);
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--theme-brass);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle archival woven paper vignette — zero harsh gradients */
+.archival-backdrop {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200, 164, 92, 0.065), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 90%, rgba(92, 56, 32, 0.08), transparent 70%);
+}
+
+/* Delicate gothic diamond repeating border trim */
+.brass-rule-pattern {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--theme-border-ornate) 0px,
+    var(--theme-border-ornate) 6px,
+    transparent 6px,
+    transparent 10px
+  );
+  height: 1px;
+}
+
+/* Book gutter realistic curved shadow */
+.book-gutter-left {
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0.14) 22%,
+    transparent 100%
+  );
+}
+
+.book-gutter-right {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.36) 0%,
+    rgba(0, 0, 0, 0.1) 24%,
+    transparent 100%
+  );
+}
+
+/* Marquee slow subtle motion respecting reduced motion */
+@keyframes slow-drift {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-archival-ribbon {
+  animation: slow-drift 56s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-archival-ribbon {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Refined custom scrollbar matching dark walnut & brass */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--theme-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-walnut);
+  border: 2px solid var(--theme-canvas);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-brass-dim);
+}

@@ -1,0 +1,53 @@
+name: Deploy Worker (mc-pylon)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mc-pylon/**"
+      - ".github/workflows/deploy-worker.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build & deploy mc-pylon
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mc-pylon/package-lock.json
+
+      - name: Require deploy secrets
+        run: |
+          test -n "${CLOUDFLARE_WORKERS_TOKEN}" || { echo "::error::CLOUDFLARE_WORKERS_TOKEN is not set"; exit 1; }
+          test -n "${CLOUDFLARE_ACCOUNT_ID}"    || { echo "::error::CLOUDFLARE_ACCOUNT_ID is not set"; exit 1; }
+        env:
+          CLOUDFLARE_WORKERS_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Install dependencies
+        working-directory: mc-pylon
+        run: npm ci
+
+      - name: Build (Pylon)
+        working-directory: mc-pylon
+        run: npm run build
+
+      - name: Deploy to Cloudflare Workers
+        working-directory: mc-pylon
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

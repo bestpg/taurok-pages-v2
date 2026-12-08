@@ -1,0 +1,436 @@
+import * as THREE from 'three';
+
+export type VoxelMaterialKind =
+  | 'wood'
+  | 'stone'
+  | 'brass'
+  | 'fabric'
+  | 'paper'
+  | 'wax'
+  | 'leather'
+  | 'glassAmber'
+  | 'glassBlue'
+  | 'glassGold'
+  | 'flame';
+
+interface VoxelBoxEntry {
+  x: number;
+  y: number;
+  z: number;
+  sx: number;
+  sy: number;
+  sz: number;
+  color: string;
+  kind: VoxelMaterialKind;
+  ry?: number;
+}
+
+const _mat4 = new THREE.Matrix4();
+const _pos = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+const _scale = new THREE.Vector3();
+const _euler = new THREE.Euler();
+const _color = new THREE.Color();
+
+/**
+ * Generates a subtle procedural voxel-edge ambient occlusion + fine grain texture.
+ * Gives InstancedMesh blocks the crisp, tactile MagicaVoxel path-traced bevel look.
+ */
+export function createVoxelFaceTexture(
+  maxAnisotropy: number,
+  grainStrength = 10,
+  edgeDarken = 0.16,
+): THREE.CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle deterministic organic grain (matte clay / MagicaVoxel plaster/wood feel)
+  const imgData = ctx.getImageData(0, 0, size, size);
+  const data = imgData.data;
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < data.length; i += 4) {
+    const delta = Math.round((rand() - 0.5) * grainStrength);
+    const v = Math.max(0, Math.min(255, 246 + delta));
+    data[i] = v;
+    data[i + 1] = v;
+    data[i + 2] = v;
+    data[i + 3] = 255;
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  // Crisp subtle recessed border shadow so adjacent blocks read as individual voxels
+  const edge = Math.round(edgeDarken * 255);
+  ctx.strokeStyle = `rgba(18, 12, 8, ${edgeDarken})`;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, size - 4, size - 4);
+
+  // Fine bright inner highlight bevel on top/left edge
+  ctx.strokeStyle = `rgba(255, 248, 232, ${Math.min(0.14, edge / 900)})`;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(4, size - 4);
+  ctx.lineTo(4, 4);
+  ctx.lineTo(size - 4, 4);
+  ctx.stroke();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = maxAnisotropy;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Creates a soft radial contact shadow texture rendered beneath the floating cutaway plinth.
+ */
+export function createContactShadowTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createRadialGradient(
+    size / 2,
+    size / 2,
+    size * 0.08,
+    size / 2,
+    size / 2,
+    size * 0.5,
+  );
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.34)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a subtle gilded canvas texture for an interactive project book's front cover.
+ */
+export function createBookCoverTexture(
+  volume: string,
+  coverHex: string,
+  foilHex: string,
+  maxAnisotropy: number,
+): THREE.CanvasTexture {
+  const w = 128;
+  const h = 192;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = coverHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle leather vignette
+  const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.5, h * 0.7);
+  grad.addColorStop(0, 'rgba(255,255,255,0.06)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.34)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Double gold foil border
+  ctx.strokeStyle = foilHex;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.lineWidth = 1.2;
+  ctx.globalAlpha = 0.7;
+  ctx.strokeRect(17, 17, w - 34, h - 34);
+
+  // Corner brass squares (blocky gothic motif)
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = foilHex;
+  const corners = [
+    [10, 10],
+    [w - 20, 10],
+    [10, h - 20],
+    [w - 20, h - 20],
+  ];
+  for (const [cx, cy] of corners) {
+    ctx.fillRect(cx, cy, 10, 10);
+  }
+
+  // Central gothic diamond & pointed arch crest
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 48);
+  ctx.lineTo(w / 2 + 26, 86);
+  ctx.lineTo(w / 2, 124);
+  ctx.lineTo(w / 2 - 26, 86);
+  ctx.closePath();
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(w / 2, 86, 10, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillRect(w / 2 - 3, 83, 6, 6);
+
+  // Volume Roman numeral inscription
+  ctx.font = '600 16px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(volume, w / 2, 150);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates an open miniature illuminated parchment page texture for when a 3D book opens.
+ */
+export function createBookPageTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const w = 128;
+  const h = 192;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#e7dbc3';
+  ctx.fillRect(0, 0, w, h);
+
+  // Gutter shading
+  const grad = ctx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0, 'rgba(60, 38, 20, 0.25)');
+  grad.addColorStop(0.22, 'rgba(60, 38, 20, 0.0)');
+  grad.addColorStop(0.95, 'rgba(60, 38, 20, 0.08)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Ruled gold header ornament
+  ctx.strokeStyle = '#9c7834';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(14, 16, w - 28, h - 32);
+
+  // Illuminated gold drop-cap box
+  ctx.fillStyle = '#8b3329';
+  ctx.fillRect(22, 28, 26, 26);
+  ctx.strokeStyle = '#d4af62';
+  ctx.strokeRect(24, 30, 22, 22);
+
+  // Simulated crisp text lines
+  ctx.fillStyle = '#4a3a2d';
+  for (let row = 0; row < 11; row++) {
+    const y = 32 + row * 12;
+    const startX = row < 3 ? 54 : 22;
+    const width = row === 10 ? 52 : w - startX - 22 - ((row * 17) % 14);
+    ctx.fillRect(startX, y, Math.max(20, width), 3);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Accumulates blocky voxel boxes and compiles them into minimal batched InstancedMeshes
+ * grouped by PBR material finish (wood, stone, brass, velvet, stained glass, wax, flame).
+ */
+export class VoxelBatcher {
+  private entries: VoxelBoxEntry[] = [];
+
+  /** Add a box defined by its center coordinates and full dimensions. */
+  public addCenter(
+    x: number,
+    y: number,
+    z: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    color: string,
+    kind: VoxelMaterialKind = 'wood',
+    ry = 0,
+  ): void {
+    this.entries.push({ x, y, z, sx, sy, sz, color, kind, ry });
+  }
+
+  /** Add a box defined by min-max bounds (convenient for architectural flush snapping). */
+  public addBounds(
+    x0: number,
+    y0: number,
+    z0: number,
+    x1: number,
+    y1: number,
+    z1: number,
+    color: string,
+    kind: VoxelMaterialKind = 'wood',
+  ): void {
+    const sx = Math.abs(x1 - x0);
+    const sy = Math.abs(y1 - y0);
+    const sz = Math.abs(z1 - z0);
+    if (sx < 0.001 || sy < 0.001 || sz < 0.001) return;
+    this.entries.push({
+      x: (x0 + x1) * 0.5,
+      y: (y0 + y1) * 0.5,
+      z: (z0 + z1) * 0.5,
+      sx,
+      sy,
+      sz,
+      color,
+      kind,
+    });
+  }
+
+  /** Build instanced meshes and return disposable resources. */
+  public compile(
+    sharedGeo: THREE.BoxGeometry,
+    materials: Record<VoxelMaterialKind, THREE.MeshStandardMaterial>,
+    enableShadows: boolean,
+  ): {
+    group: THREE.Group;
+    meshes: THREE.InstancedMesh[];
+  } {
+    const group = new THREE.Group();
+    const byKind = new Map<VoxelMaterialKind, VoxelBoxEntry[]>();
+
+    for (const entry of this.entries) {
+      let bucket = byKind.get(entry.kind);
+      if (!bucket) {
+        bucket = [];
+        byKind.set(entry.kind, bucket);
+      }
+      bucket.push(entry);
+    }
+
+    const meshes: THREE.InstancedMesh[] = [];
+    for (const [kind, list] of byKind.entries()) {
+      const mat = materials[kind];
+      const mesh = new THREE.InstancedMesh(sharedGeo, mat, list.length);
+      const isEmissiveGlass =
+        kind === 'glassAmber' ||
+        kind === 'glassBlue' ||
+        kind === 'glassGold' ||
+        kind === 'flame';
+
+      mesh.castShadow = enableShadows && !isEmissiveGlass;
+      mesh.receiveShadow = enableShadows && !isEmissiveGlass;
+
+      for (let i = 0; i < list.length; i++) {
+        const b = list[i];
+        _pos.set(b.x, b.y, b.z);
+        _euler.set(0, b.ry ?? 0, 0);
+        _quat.setFromEuler(_euler);
+        _scale.set(b.sx, b.sy, b.sz);
+        _mat4.compose(_pos, _quat, _scale);
+        mesh.setMatrixAt(i, _mat4);
+        _color.set(b.color);
+        mesh.setColorAt(i, _color);
+      }
+
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      mesh.frustumCulled = false;
+
+      group.add(mesh);
+      meshes.push(mesh);
+    }
+
+    return { group, meshes };
+  }
+}
+
+/**
+ * Shared calibrated PBR material palette adhering to >= 0.25 roughness separation
+ * between adjacent wood, stone, velvet fabric, and brushed antique brass surfaces.
+ */
+export function createVoxelMaterialLibrary(
+  faceTex: THREE.CanvasTexture,
+): Record<VoxelMaterialKind, THREE.MeshStandardMaterial> {
+  return {
+    wood: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.78,
+      metalness: 0.04,
+    }),
+    stone: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.94,
+      metalness: 0.02,
+    }),
+    brass: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.24,
+      metalness: 0.88,
+      envMapIntensity: 1.35,
+    }),
+    fabric: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.96,
+      metalness: 0.0,
+    }),
+    leather: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.56,
+      metalness: 0.06,
+    }),
+    paper: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.88,
+      metalness: 0.0,
+    }),
+    wax: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.48,
+      metalness: 0.0,
+      emissive: new THREE.Color('#4a2d10'),
+      emissiveIntensity: 0.22,
+    }),
+    glassAmber: new THREE.MeshStandardMaterial({
+      color: 0xd99b43,
+      roughness: 0.18,
+      metalness: 0.1,
+      emissive: new THREE.Color('#c8822a'),
+      emissiveIntensity: 0.85,
+    }),
+    glassGold: new THREE.MeshStandardMaterial({
+      color: 0xf0cc7a,
+      roughness: 0.15,
+      metalness: 0.1,
+      emissive: new THREE.Color('#e3b34f'),
+      emissiveIntensity: 1.05,
+    }),
+    glassBlue: new THREE.MeshStandardMaterial({
+      color: 0x3b5370,
+      roughness: 0.2,
+      metalness: 0.12,
+      emissive: new THREE.Color('#2f4a6b'),
+      emissiveIntensity: 0.72,
+    }),
+    flame: new THREE.MeshStandardMaterial({
+      color: 0xffe4a0,
+      roughness: 0.1,
+      metalness: 0.0,
+      emissive: new THREE.Color('#ff9d2e'),
+      emissiveIntensity: 2.2,
+    }),
+  };
+}

@@ -1,0 +1,25 @@
+import "@getcronit/pylon";
+
+declare module "@getcronit/pylon" {
+  interface Bindings {
+    /** RCON hostname reachable through the Cloudflare Tunnel. */
+    MC_HOST: string;
+    /** RCON port (string from [vars]); defaults to 25575. */
+    MC_RCON_PORT?: string;
+    /** RCON password. Secret — set via `wrangler secret put`. */
+    MC_RCON_PASSWORD: string;
+    /** Bearer token required by command/mutation resolvers. Secret. */
+    API_TOKEN: string;
+    /** Optional MOTD string surfaced by `serverStatus`. */
+    MC_MOTD?: string;
+    /**
+     * Optional Workers VPC Network binding used to reach RCON through the Tunnel.
+     * Typed loosely: the VPC binding API is newer than the bundled workers-types.
+     */
+    MC_NETWORK?: {
+      connect: (address: { hostname: string; port: number }) => unknown;
+    };
+  }
+
+  interface Variables {}
+}
