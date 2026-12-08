@@ -998,7 +998,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               aria-expanded={indexOpen}
             >
               <BookOpen className="h-3.5 w-3.5 text-brass" />
-              Books (8)
+              {t({ de: 'Bücher', en: 'Books' })} ({PROJECTS.length})
             </button>
 
             <span className="mx-1 h-4 w-px shrink-0 bg-border-hair" aria-hidden="true" />

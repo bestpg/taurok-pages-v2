@@ -5,10 +5,15 @@ import { useContent } from './data/useContent';
 import type { ProjectTome } from './data/projects';
 import { GothicDivider, GothicFrame } from './components/GothicFrame';
 import { RconConsole } from './components/RconConsole';
-import { VoxelLibrary } from './components/VoxelLibrary';
 import { BookModal } from './components/BookModal';
 import { ProjectGallery } from './components/ProjectGallery';
 import { ContactSection } from './components/ContactSection';
+
+// Lazy-load the 3D library so Three.js ships in a separate chunk and does not
+// block first paint.
+const VoxelLibrary = React.lazy(() =>
+  import('./components/VoxelLibrary').then((m) => ({ default: m.VoxelLibrary })),
+);
 
 const NAV_LINKS: Array<{ label: L10n; href: string }> = [
   { label: { de: 'Bibliothek', en: 'Library' }, href: '#library' },
@@ -278,14 +283,22 @@ export function App() {
               className="shadow-[0_24px_70px_rgba(0,0,0,0.52)]"
               innerClassName="p-[6px]"
             >
-              <VoxelLibrary
-                activeProject={activeProject}
-                pendingLocateId={pendingLocateId}
-                onLocateHandled={handleLocateHandled}
-                onSelectProject={openProject}
-                theme={theme}
-                onToggleTheme={handleToggleTheme}
-              />
+              <React.Suspense
+                fallback={
+                  <div className="flex min-h-[420px] items-center justify-center bg-surface-inset text-sm text-ink-muted">
+                    {lang === 'de' ? 'Bibliothek wird geladen …' : 'Loading library …'}
+                  </div>
+                }
+              >
+                <VoxelLibrary
+                  activeProject={activeProject}
+                  pendingLocateId={pendingLocateId}
+                  onLocateHandled={handleLocateHandled}
+                  onSelectProject={openProject}
+                  theme={theme}
+                  onToggleTheme={handleToggleTheme}
+                />
+              </React.Suspense>
             </GothicFrame>
           </div>
         </section>

@@ -1,6 +1,7 @@
 import type { L10n, Lang } from '../i18n';
 import minecraftImg from '../assets/images/real/minecraft.webp';
 import portfolioV1Img from '../assets/images/real/web-view.webp';
+import portfolioV2Img from '../assets/images/real/portfolio-v2.jpg';
 
 // ---------------------------------------------------------------------------
 // Public shape consumed by the UI. Text fields are plain strings because they
@@ -277,6 +278,7 @@ find /tmp -name 'world-*.tgz' -mtime +7 -delete`,
       { value: 'Three.js', label: { de: 'Interaktive Voxel-Bibliothek', en: 'Interactive voxel library' } },
       { value: 'DE/EN', label: { de: 'Zweisprachig ohne Backend', en: 'Bilingual, no backend' } },
     ],
+    image: portfolioV2Img,
     imageAlt: {
       de: 'Grafische Ansicht dieses zweiten Portfolios',
       en: 'Graphic view of this second portfolio',
