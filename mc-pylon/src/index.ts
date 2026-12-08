@@ -15,6 +15,11 @@ const CORS_ORIGINS = [
   "https://taurok.com",
   "https://www.taurok.com",
   "https://staging.taurok.com",
+  // local development
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
 ];
 
 app.use(

@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUp, Languages, Menu, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Languages, Menu, X } from 'lucide-react';
 import { useI18n, type L10n } from './i18n';
 import { useContent } from './data/useContent';
 import type { ProjectTome } from './data/projects';
 import { GothicDivider, GothicFrame } from './components/GothicFrame';
+import { RconConsole } from './components/RconConsole';
 import { VoxelLibrary } from './components/VoxelLibrary';
 import { BookModal } from './components/BookModal';
 import { ProjectGallery } from './components/ProjectGallery';
@@ -32,14 +33,24 @@ const COPY = {
     de: 'Softwareentwickler in Ausbildung · HTL Wien West · Wien',
     en: 'Software developer in training · HTL Wien West · Vienna',
   },
+  heroRole: { de: 'Software & Sorgfalt', en: 'Software & craft' },
+  heroStack: 'Linux · C# · React · Three.js',
   heroLead: { de: 'Saubere Software, mit ', en: 'Clean software, built with ' },
   heroAccent: { de: 'Sorgfalt', en: 'care' },
   heroTail: { de: ' gebaut', en: '' },
   heroBody: {
-    de: 'Projekte aus Linux, C#, Webentwicklung und mehr — als Bücher in einer interaktiven 3D-Bibliothek. Zieh ein Buch heraus oder stöbere im Katalog.',
-    en: 'Projects from Linux, C#, web development and more — as books in an interactive 3D library. Pull one out, or browse the catalogue.',
+    de: 'Ich baue Dinge, die mich wirklich interessieren — vom eigenen Linux-Server über C#-Anwendungen bis zu interaktiven Web-Frontends. Hier findest du meine Projekte als Bücher in einer 3D-Bibliothek.',
+    en: 'I build the things that genuinely interest me — from my own Linux server and C# apps to interactive web frontends. Here you will find my projects as books in a 3D library.',
   },
+  explore: { de: '3D-Bibliothek', en: 'Explore 3D library' },
+  gallery: { de: 'Galerie', en: 'Gallery' },
   cta: { de: 'Kontakt', en: 'Contact' },
+  libraryKicker: { de: 'Interaktives Archiv', en: 'Interactive archive' },
+  libraryTitle: { de: 'Die isometrische Bibliothek', en: 'The isometric library' },
+  libraryBody: {
+    de: 'Fünf Projekte als Bücher in einer Voxel-Bibliothek. Zieh ein Buch heraus, um seine Seite zu öffnen — oder öffne die Konsole oben für den Live-Status des Servers.',
+    en: 'Five projects as books in a voxel library. Pull one out to open its page — or open the console above for the live server status.',
+  },
   maker: { de: 'Der Entwickler', en: 'The developer' },
   aboutTitle: {
     de: 'Technik, die mich wirklich interessiert',
@@ -124,10 +135,7 @@ export function App() {
             Mario Taurok
           </a>
 
-          <nav
-            className="hidden items-center gap-8 text-sm text-ink-muted md:flex"
-            aria-label="Primary navigation"
-          >
+          <nav className="hidden items-center gap-8 text-sm text-ink-muted md:flex" aria-label="Primary navigation">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -187,20 +195,80 @@ export function App() {
       </header>
 
       <main>
-        {/* ===== HERO & VOXEL LIBRARY ===== */}
-        <section id="library" className="mx-auto max-w-[1320px] px-4 pt-10 pb-12 sm:px-6 lg:px-8 lg:pt-12 lg:pb-16">
-          <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <p className="text-xs text-ink-muted">{t(COPY.eyebrow)}</p>
-              <h1 className="mt-2 font-display text-[clamp(2.35rem,4.2vw,3.75rem)] leading-[1.06] font-semibold tracking-tight text-ink">
-                {t(COPY.heroLead)}
-                <span className="italic text-brass">{t(COPY.heroAccent)}</span>
-                {t(COPY.heroTail)}
-              </h1>
+        {/* ===== HERO: bio + console ===== */}
+        <section id="hero" className="mx-auto max-w-[1320px] px-4 pt-10 pb-12 sm:px-6 lg:px-8 lg:pt-14 lg:pb-16">
+          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="flex flex-col justify-between lg:col-span-6">
+              <div>
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                  <GothicFrame
+                    cornerSize="sm"
+                    className="h-24 w-24 shrink-0 bg-surface-inset sm:h-28 sm:w-28"
+                    innerClassName="flex items-center justify-center h-full w-full p-1"
+                  >
+                    <span className="font-display text-3xl font-semibold text-brass">MT</span>
+                  </GothicFrame>
+
+                  <div>
+                    <p className="text-xs text-ink-muted">{t(COPY.eyebrow)}</p>
+                    <p className="mt-1 font-display text-xl italic text-brass">{t(COPY.heroRole)}</p>
+                    <p className="mt-1.5 text-xs text-ink-faint">{COPY.heroStack}</p>
+                  </div>
+                </div>
+
+                <h1 className="mt-6 font-display text-[clamp(2.25rem,3.8vw,3.5rem)] leading-[1.07] font-semibold tracking-tight text-ink">
+                  {t(COPY.heroLead)}
+                  <span className="italic text-brass">{t(COPY.heroAccent)}</span>
+                  {t(COPY.heroTail)}
+                </h1>
+
+                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted">{t(COPY.heroBody)}</p>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href="#library"
+                  className="inline-flex items-center gap-2 border border-brass bg-brass px-5 py-2.5 text-xs font-semibold text-[#120d09] transition-colors hover:bg-brass-bright whitespace-nowrap shrink-0"
+                >
+                  {t(COPY.explore)}
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="#gallery"
+                  className="inline-flex items-center gap-2 border border-border-ornate bg-surface px-5 py-2.5 text-xs font-medium text-ink transition-colors hover:border-brass hover:text-brass whitespace-nowrap shrink-0"
+                >
+                  {t(COPY.gallery)}
+                </a>
+              </div>
             </div>
-            <p className="max-w-md text-[15px] leading-relaxed text-ink-muted lg:text-right">
-              {t(COPY.heroBody)}
-            </p>
+
+            <div className="lg:col-span-6">
+              <RconConsole />
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-2 divide-y divide-border-hair border-y border-border-ornate/70 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            {metrics.map((metric) => (
+              <div key={metric.label} className="px-4 py-5 first:pl-1 sm:px-6 lg:py-6">
+                <p className="font-display text-2xl font-semibold tabular-nums text-brass sm:text-3xl">
+                  {metric.value}
+                </p>
+                <p className="mt-1 text-xs leading-snug text-ink-muted">{metric.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ===== LIBRARY ===== */}
+        <section id="library" className="mx-auto max-w-[1320px] px-4 pt-6 pb-14 sm:px-6 lg:px-8 lg:pb-16">
+          <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <p className="font-display text-base italic text-brass">{t(COPY.libraryKicker)}</p>
+              <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                {t(COPY.libraryTitle)}
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-ink-muted lg:text-right">{t(COPY.libraryBody)}</p>
           </div>
 
           <div id="library-stage">
@@ -219,17 +287,6 @@ export function App() {
                 onToggleTheme={handleToggleTheme}
               />
             </GothicFrame>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 divide-y divide-border-hair border-y border-border-ornate/70 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            {metrics.map((metric) => (
-              <div key={metric.label} className="px-4 py-5 first:pl-1 sm:px-6 lg:py-6">
-                <p className="font-display text-2xl font-semibold tabular-nums text-brass sm:text-3xl">
-                  {metric.value}
-                </p>
-                <p className="mt-1 text-xs leading-snug text-ink-muted">{metric.label}</p>
-              </div>
-            ))}
           </div>
         </section>
 

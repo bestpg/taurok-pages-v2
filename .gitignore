@@ -42,3 +42,6 @@ Thumbs.db
 # ---- Misc ----
 .temp/
 .cache/
+
+# ---- Local reference template (not tracked) ----
+codex-dev-portfolio/
