@@ -644,17 +644,6 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         isCandle ? _vec3Color('#f2bc64') : _vec3Color('#8cb5e8'),
         1 - Math.exp(-4 * dt),
       );
-      diorama.glassBeamMat.opacity = THREE.MathUtils.damp(
-        diorama.glassBeamMat.opacity,
-        isCandle ? 0.045 : 0.075,
-        3.5,
-        dt,
-      );
-      diorama.glassBeamMat.color.lerp(
-        isCandle ? _vec3Color('#f0c878') : _vec3Color('#9dc2f0'),
-        1 - Math.exp(-4 * dt),
-      );
-
       // 3. Smooth damped camera preset transitions
       const goal = transitionGoalRef.current;
       if (goal.active) {

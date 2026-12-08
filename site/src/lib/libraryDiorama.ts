@@ -30,7 +30,6 @@ export interface LibraryDioramaHandle {
   globeGroup: THREE.Group;
   dustMesh: THREE.InstancedMesh;
   dustMotes: DustMote[];
-  glassBeamMat: THREE.MeshBasicMaterial;
   stainedGlassMats: THREE.MeshStandardMaterial[];
   dispose: () => void;
 }
@@ -154,7 +153,7 @@ export function buildLibraryDiorama(
   for (let r = 0; r < 5; r++) {
     const w = (5 - r) * 0.55;
     const col = r % 2 === 0 ? '#a8833e' : '#3a1714';
-    v.addCenter(rugCenterX, 0.295 + r * 0.002, rugCenterZ, w * 2, 0.08, (r + 1) * 0.9, col, 'fabric');
+    v.addCenter(rugCenterX, 0.305 + r * 0.012, rugCenterZ, w * 2, 0.08, (r + 1) * 0.9, col, 'fabric');
   }
   // Tiny cream voxel tassels on rug ends
   for (let tz = -4.6; tz <= 6.0; tz += 0.65) {
@@ -274,22 +273,6 @@ export function buildLibraryDiorama(
   v.addCenter(0.6, 9.8, -11.42, 1.55, 0.16, 0.24, '#1d1612', 'stone');
   v.addCenter(0.6, 9.8, -11.42, 0.16, 1.55, 0.24, '#1d1612', 'stone');
 
-  // Subtle translucent volumetric light shaft streaming from the stained glass onto the rug
-  const glassBeamMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#f0c878'),
-    transparent: true,
-    opacity: 0.048,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-  disposables.push(glassBeamMat);
-  const beamGeo = new THREE.PlaneGeometry(3.5, 13.5);
-  disposables.push(beamGeo);
-  const beam1 = new THREE.Mesh(beamGeo, glassBeamMat);
-  beam1.position.set(1.5, 5.6, -5.1);
-  beam1.rotation.set(0.68, 0.22, -0.15);
-  group.add(beam1);
-
   // ============================================================================
   // 6. FOUR CARVED GOTHIC OAK BOOKCASES + DECORATIVE FILLER BOOKS
   // ============================================================================
@@ -304,31 +287,32 @@ export function buildLibraryDiorama(
 
     // Back panel
     v.addBounds(xMin, 0.2, zBack, xMax, 13.6, zBack + 0.28, '#1a110c', 'wood');
-    // Outer pilasters
-    v.addBounds(xMin - 0.38, 0.2, zBack, xMin + 0.08, 13.8, zFront + 0.22, woodMid, 'wood');
-    v.addBounds(xMax - 0.08, 0.2, zBack, xMax + 0.38, 13.8, zFront + 0.22, woodMid, 'wood');
+    // Outer pilasters (strictly outside [xMin, xMax] so they never overlap shelf top faces)
+    v.addBounds(xMin - 0.38, 0.2, zBack, xMin - 0.01, 13.8, zFront + 0.22, woodMid, 'wood');
+    v.addBounds(xMax + 0.01, 0.2, zBack, xMax + 0.38, 13.8, zFront + 0.22, woodMid, 'wood');
     // Brass vertical flute accents on pilasters
-    v.addBounds(xMin - 0.22, 2.2, zFront + 0.2, xMin - 0.08, 13.1, zFront + 0.28, '#9d7c3f', 'brass');
-    v.addBounds(xMax + 0.08, 2.2, zFront + 0.2, xMax + 0.22, 13.1, zFront + 0.28, '#9d7c3f', 'brass');
+    v.addBounds(xMin - 0.24, 2.2, zFront + 0.22, xMin - 0.1, 13.1, zFront + 0.29, '#9d7c3f', 'brass');
+    v.addBounds(xMax + 0.1, 2.2, zFront + 0.22, xMax + 0.24, 13.1, zFront + 0.29, '#9d7c3f', 'brass');
 
     // Center divider pillar for architectural structure
     const xMid = (xMin + xMax) * 0.5;
-    v.addBounds(xMid - 0.16, 1.8, zBack + 0.2, xMid + 0.16, 13.2, zFront, woodDark, 'wood');
+    v.addBounds(xMid - 0.16, 1.8, zBack + 0.28, xMid + 0.16, 13.2, zFront, woodDark, 'wood');
 
-    // Lower cabinet credenza base (y: 0.2 -> 1.8)
-    v.addBounds(xMin, 0.2, zBack, xMax, 1.8, zFront + 0.12, woodDark, 'wood');
+    // Lower cabinet credenza base (stops at y = 1.44, cleanly beneath the lowest shelf board)
+    v.addBounds(xMin, 0.2, zBack + 0.28, xMax, 1.44, zFront + 0.06, woodDark, 'wood');
     // Inset cabinet doors + tiny brass handles
     const doorW = (xMax - xMin - 0.9) * 0.5;
-    v.addBounds(xMin + 0.25, 0.48, zFront + 0.1, xMin + 0.25 + doorW, 1.52, zFront + 0.2, woodTrim, 'wood');
-    v.addBounds(xMax - 0.25 - doorW, 0.48, zFront + 0.1, xMax - 0.25, 1.52, zFront + 0.2, woodTrim, 'wood');
-    v.addCenter(xMin + 0.25 + doorW - 0.25, 1.0, zFront + 0.25, 0.14, 0.24, 0.1, '#c8a45c', 'brass');
-    v.addCenter(xMax - 0.25 - doorW + 0.25, 1.0, zFront + 0.25, 0.14, 0.24, 0.1, '#c8a45c', 'brass');
+    v.addBounds(xMin + 0.25, 0.42, zFront + 0.06, xMin + 0.25 + doorW, 1.28, zFront + 0.15, woodTrim, 'wood');
+    v.addBounds(xMax - 0.25 - doorW, 0.42, zFront + 0.06, xMax - 0.25, 1.28, zFront + 0.15, woodTrim, 'wood');
+    v.addCenter(xMin + 0.25 + doorW - 0.25, 0.85, zFront + 0.2, 0.14, 0.22, 0.1, '#c8a45c', 'brass');
+    v.addCenter(xMax - 0.25 - doorW + 0.25, 0.85, zFront + 0.2, 0.14, 0.22, 0.1, '#c8a45c', 'brass');
 
     // Horizontal shelf boards (top surfaces at 1.8, 4.7, 7.6, 10.5)
     for (const sy of shelfLevels) {
-      v.addBounds(xMin, sy - 0.36, zBack, xMax, sy, zFront + 0.08, woodMid, 'wood');
+      const shelfFront = sy === 1.8 ? zFront + 0.14 : zFront + 0.08;
+      v.addBounds(xMin, sy - 0.36, zBack + 0.28, xMax, sy, shelfFront, woodMid, 'wood');
       // Subtle brass label-holder edge strip
-      v.addBounds(xMin + 0.1, sy - 0.22, zFront + 0.07, xMax - 0.1, sy - 0.14, zFront + 0.13, '#826532', 'brass');
+      v.addBounds(xMin + 0.1, sy - 0.22, shelfFront, xMax - 0.1, sy - 0.14, shelfFront + 0.05, '#826532', 'brass');
     }
 
     // Carved gothic crown pediment & stepped pointed-arch valance (y: 13.0 -> 14.3)
@@ -408,25 +392,26 @@ export function buildLibraryDiorama(
     const woodTrim = '#473122';
 
     v.addBounds(xBack, 0.2, zMin, xBack + 0.28, 13.6, zMax, '#1a110c', 'wood');
-    v.addBounds(xBack, 0.2, zMin - 0.38, xFront + 0.22, 13.8, zMin + 0.08, woodMid, 'wood');
-    v.addBounds(xBack, 0.2, zMax - 0.08, xFront + 0.22, 13.8, zMax + 0.38, woodMid, 'wood');
-    v.addBounds(xFront + 0.2, 2.2, zMin - 0.22, xFront + 0.28, 13.1, zMin - 0.08, '#9d7c3f', 'brass');
-    v.addBounds(xFront + 0.2, 2.2, zMax + 0.08, xFront + 0.28, 13.1, zMax + 0.22, '#9d7c3f', 'brass');
+    v.addBounds(xBack, 0.2, zMin - 0.38, xFront + 0.22, 13.8, zMin - 0.01, woodMid, 'wood');
+    v.addBounds(xBack, 0.2, zMax + 0.01, xFront + 0.22, 13.8, zMax + 0.38, woodMid, 'wood');
+    v.addBounds(xFront + 0.22, 2.2, zMin - 0.24, xFront + 0.29, 13.1, zMin - 0.1, '#9d7c3f', 'brass');
+    v.addBounds(xFront + 0.22, 2.2, zMax + 0.1, xFront + 0.29, 13.1, zMax + 0.24, '#9d7c3f', 'brass');
 
     const zMid = (zMin + zMax) * 0.5;
-    v.addBounds(xBack + 0.2, 1.8, zMid - 0.16, xFront, 13.2, zMid + 0.16, woodDark, 'wood');
+    v.addBounds(xBack + 0.28, 1.8, zMid - 0.16, xFront, 13.2, zMid + 0.16, woodDark, 'wood');
 
-    // Lower cabinet base
-    v.addBounds(xBack, 0.2, zMin, xFront + 0.12, 1.8, zMax, woodDark, 'wood');
+    // Lower cabinet base (stops at y = 1.44, cleanly beneath the lowest shelf board)
+    v.addBounds(xBack + 0.28, 0.2, zMin, xFront + 0.06, 1.44, zMax, woodDark, 'wood');
     const doorW = (zMax - zMin - 0.9) * 0.5;
-    v.addBounds(xFront + 0.1, 0.48, zMin + 0.25, xFront + 0.2, 1.52, zMin + 0.25 + doorW, woodTrim, 'wood');
-    v.addBounds(xFront + 0.1, 0.48, zMax - 0.25 - doorW, xFront + 0.2, 1.52, zMax - 0.25, woodTrim, 'wood');
-    v.addCenter(xFront + 0.25, 1.0, zMin + 0.25 + doorW - 0.25, 0.1, 0.24, 0.14, '#c8a45c', 'brass');
-    v.addCenter(xFront + 0.25, 1.0, zMax - 0.25 - doorW + 0.25, 0.1, 0.24, 0.14, '#c8a45c', 'brass');
+    v.addBounds(xFront + 0.06, 0.42, zMin + 0.25, xFront + 0.15, 1.28, zMin + 0.25 + doorW, woodTrim, 'wood');
+    v.addBounds(xFront + 0.06, 0.42, zMax - 0.25 - doorW, xFront + 0.15, 1.28, zMax - 0.25, woodTrim, 'wood');
+    v.addCenter(xFront + 0.2, 0.85, zMin + 0.25 + doorW - 0.25, 0.1, 0.22, 0.14, '#c8a45c', 'brass');
+    v.addCenter(xFront + 0.2, 0.85, zMax - 0.25 - doorW + 0.25, 0.1, 0.22, 0.14, '#c8a45c', 'brass');
 
     for (const sy of shelfLevels) {
-      v.addBounds(xBack, sy - 0.36, zMin, xFront + 0.08, sy, zMax, woodMid, 'wood');
-      v.addBounds(xFront + 0.07, sy - 0.22, zMin + 0.1, xFront + 0.13, sy - 0.14, zMax - 0.1, '#826532', 'brass');
+      const shelfFront = sy === 1.8 ? xFront + 0.14 : xFront + 0.08;
+      v.addBounds(xBack + 0.28, sy - 0.36, zMin, shelfFront, sy, zMax, woodMid, 'wood');
+      v.addBounds(shelfFront, sy - 0.22, zMin + 0.1, shelfFront + 0.05, sy - 0.14, zMax - 0.1, '#826532', 'brass');
     }
 
     // Crown pediment
@@ -801,7 +786,6 @@ export function buildLibraryDiorama(
     globeGroup,
     dustMesh,
     dustMotes,
-    glassBeamMat,
     stainedGlassMats: [materials.glassAmber, materials.glassGold, materials.glassBlue],
     dispose: () => {
       for (const d of disposables) {
