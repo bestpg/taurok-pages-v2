@@ -970,7 +970,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
             <div
               className="flex items-center gap-1"
               role="group"
-              aria-label="Camera views"
+              aria-label={t({ de: 'Kameraansichten', en: 'Camera views' })}
             >
               {CAMERA_PRESETS.map((preset) => {
                 const active = cameraPreset === preset.id;

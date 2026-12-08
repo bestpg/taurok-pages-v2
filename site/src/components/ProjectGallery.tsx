@@ -180,7 +180,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                       ? 'aspect-[4/3] lg:col-span-7 lg:aspect-auto lg:h-full lg:border-r lg:border-b-0'
                       : 'aspect-[4/3] w-full'
                   }`}
-                  aria-label={`Open ${project.title} project book`}
+                  aria-label={`${project.title} — ${t({ de: 'Projektbuch öffnen', en: 'open project book' })}`}
                 >
                   <ProjectPlate
                     project={project}

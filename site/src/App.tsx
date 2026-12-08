@@ -140,7 +140,7 @@ export function App() {
             Mario Taurok
           </a>
 
-          <nav className="hidden items-center gap-8 text-sm text-ink-muted md:flex" aria-label="Primary navigation">
+          <nav className="hidden items-center gap-8 text-sm text-ink-muted md:flex" aria-label={t({ de: 'Hauptnavigation', en: 'Primary navigation' })}>
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -173,7 +173,7 @@ export function App() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="inline-flex h-9 w-9 items-center justify-center border border-border-ornate text-ink md:hidden"
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileMenuOpen ? t({ de: 'Menü schließen', en: 'Close menu' }) : t({ de: 'Menü öffnen', en: 'Open menu' })}
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -182,7 +182,7 @@ export function App() {
         </div>
 
         {mobileMenuOpen && (
-          <nav className="border-t border-border-hair bg-surface px-4 py-3 md:hidden" aria-label="Mobile navigation">
+          <nav className="border-t border-border-hair bg-surface px-4 py-3 md:hidden" aria-label={t({ de: 'Mobile Navigation', en: 'Mobile navigation' })}>
             <div className="flex flex-col gap-1">
               {NAV_LINKS.map((link) => (
                 <a
