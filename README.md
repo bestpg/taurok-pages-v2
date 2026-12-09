@@ -414,11 +414,47 @@ deploys.
 
 ## Staging → production cutover
 
-1. Deploy the new site to a preview (`*.pages.dev`) or `staging.taurok.com` first.
-2. Set the `VITE_API_URL` repository variable to the staging Worker during validation.
-3. Validate the voxel library, the DE/EN toggle, and the live API integration on staging.
-4. Only after sign-off, point `taurok.com` at the new Pages project via DNS.
-5. Keep the old site reachable during the migration window, then decommission it.
+The existing Pages project is `taurok` with production branch `main`. Keep previews off `main`.
+
+Deploy a separate, non-production Worker and a Pages preview branch:
+
+```bash
+# 1. staging Worker (do not use the production name mc-pylon)
+cd mc-pylon
+npm run build
+npx wrangler deploy --name mc-pylon-staging
+
+# 2. build the site against the staging Worker
+cd ../site
+VITE_API_URL="https://mc-pylon-staging.<workers-subdomain>.workers.dev/graphql" npm run build
+npx wrangler pages deploy dist --project-name=taurok --branch=staging
+```
+
+On PowerShell:
+
+```powershell
+$env:VITE_API_URL = "https://mc-pylon-staging.<workers-subdomain>.workers.dev/graphql"
+npm.cmd run build
+```
+
+The preview is served at `https://staging.taurok.pages.dev`; `taurok.com` remains on the
+existing `main` deployment. The staging Worker has its own secrets. Without them the public
+schema still works (`serverStatus` reports `online 0/0`) and mutations return HTTP 401. To make
+the staging Worker live against RCON:
+
+```bash
+npx wrangler secret put MC_RCON_PASSWORD --name mc-pylon-staging
+npx wrangler secret put API_TOKEN --name mc-pylon-staging
+```
+
+Validate the 3D library, DE/EN toggle, console, CORS, and API responses on the preview. Only
+after sign-off:
+
+1. Set the GitHub `VITE_API_URL` repository variable if staging should be the default.
+2. Deploy the production Worker (`npx wrangler deploy` for `mc-pylon`).
+3. Publish the `main` branch to Pages and point `taurok.com`/`api.taurok.com` at the new
+   deployment via DNS.
+4. Keep the old API reachable during the migration window, then decommission it.
 
 ---
 
