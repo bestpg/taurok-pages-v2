@@ -9,9 +9,9 @@ compatibility_flags = ["nodejs_compat"]
 #   wrangler secret put MC_RCON_PASSWORD
 #   wrangler secret put API_TOKEN
 [vars]
-# Hostname of the RCON listener behind the Cloudflare Tunnel, and the local
-# (loopback-only on the Oracle host) RCON port. Replace this hostname if your
-# tunnel ingress uses a different one; it must match `cloudflared` ingress.
+# Optional hostname for the broader MC_NETWORK fallback; the scoped MC_SERVICE
+# is the primary path and supplies its own 127.0.0.1:25575 target. Do not add a
+# public RCON hostname for the tunnel.
 MC_HOST = "rcon.internal.taurok.com"
 MC_RCON_PORT = "25575"
 # Optional: shown by the `serverStatus` query. Cannot be read from server.properties

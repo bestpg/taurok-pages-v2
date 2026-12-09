@@ -292,25 +292,31 @@ Do **not** also install a host-level `cloudflared` service while this container 
 one connector per tunnel. Host networking lets the container reach `127.0.0.1:25575`, so RCON
 never needs a public listener.
 
-### 2. Add the RCON public hostname
+### 2. Create the scoped RCON VPC Service (no public hostname)
 
-Dashboard → your tunnel → **Public Hostname → Add**:
+Do **not** expose RCON through a public TCP hostname. In **Workers VPC → Services → Create**:
 
-| Field    | Value                 |
-| -------- | --------------------- |
-| Subdomain | `rcon`                |
-| Domain   | `internal.taurok.com` |
-| Type     | `TCP`                 |
-| URL      | `127.0.0.1:25575`     |
+| Field    | Value        |
+| -------- | ------------ |
+| Type     | `TCP`        |
+| Name     | `mc-rcon`    |
+| Tunnel   | `taurok-api` |
+| Host     | `127.0.0.1`  |
+| TCP port | `25575`      |
 
-This creates the proxied DNS record `rcon.internal.taurok.com` → `<tunnel-id>.cfargotunnel.com`.
-It must match `MC_HOST = "rcon.internal.taurok.com"` in `mc-pylon/wrangler.toml`. If the token
-leaks, rotate it in the dashboard and update the vault.
+Put the returned service ID into `mc-pylon/wrangler.toml`:
 
-For Workers VPC, the scoped `mc-rcon` VPC Service is the actual Worker path: it references the
-tunnel ID and connects to `127.0.0.1:25575`. The public hostname is kept for external clients
-and as the `MC_HOST` value for the broader `cf1:network` fallback, not as the Worker's primary
-route.
+```toml
+[[vpc_services]]
+binding = "MC_SERVICE"
+service_id = "<mc-rcon-vpc-service-id>"
+remote = true
+```
+
+The Worker connects through `env.MC_SERVICE`. The service configuration supplies the target
+host and port, so RCON stays on the host loopback. The broader `cf1:network` binding remains as
+a fallback for other private-network services. A public TCP hostname/DNS record is **not**
+required for Workers VPC and should not be added for RCON.
 
 ### 3. Deploy and verify the connector
 
@@ -372,7 +378,11 @@ Do not run both the token container and a host-level config-file service for the
 ## Oracle provisioning (local-only Ansible)
 
 `ansible/` is never referenced by CI. It provisions Docker, the Minecraft container, and
-`cloudflared` on the Oracle host.
+`cloudflared` on a fresh Oracle host.
+
+> The current Better MC host already runs natively under systemd in `~/bettermc` with a
+> systemd-managed `cloudflared`. The Compose playbook is for a fresh host or a deliberate
+> container migration, not required to manage the existing systemd service.
 
 ```bash
 cd ansible
