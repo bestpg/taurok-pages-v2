@@ -760,8 +760,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           bh.root.scale.setScalar(s);
         }
 
-        // Swing hinged front cover open when picked up
-        bh.frontCoverPivot.rotation.y = -bh.openProgress * Math.PI * 0.68;
+        // Swing the front cover away from the pages and lay it almost flat to
+        // the left, so the opened page block faces the viewer instead of the
+        // cover swinging across the reading face.
+        bh.frontCoverPivot.rotation.y = bh.openProgress * Math.PI * 0.96;
 
         // Subtle warm golden glint on interactive spines (elevated smoothly on hover)
         const basePulse = 0.22 + Math.sin(elapsed * 1.65 + i * 0.9) * 0.08;
