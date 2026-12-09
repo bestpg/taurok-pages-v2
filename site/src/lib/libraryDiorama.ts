@@ -90,7 +90,7 @@ export function buildLibraryDiorama(
   const shadowPlaneMat = new THREE.MeshBasicMaterial({
     map: shadowTex,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.8,
     depthWrite: false,
   });
   disposables.push(shadowPlaneGeo, shadowPlaneMat);

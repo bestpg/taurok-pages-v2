@@ -285,7 +285,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 0.98;
     renderer.setPixelRatio(
       isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2),
     );
@@ -302,16 +302,16 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const darkBg = new THREE.Color('#0b0806');
-    const lightBg = new THREE.Color('#e6dac8');
+    const darkBg = new THREE.Color('#0b0c0e');
+    const lightBg = new THREE.Color('#121417');
     scene.background = (themeRef.current === 'dark' ? darkBg : lightBg).clone();
-    scene.fog = new THREE.FogExp2(scene.background.getHex(), 0.0055);
+    scene.fog = new THREE.FogExp2(0x0b0c0e, 0.012);
 
     // Procedural RoomEnvironment for rich brushed antique brass reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.52;
+    scene.environmentIntensity = 0.28;
     pmremGenerator.dispose();
 
     // True Isometric Orthographic Camera
@@ -355,11 +355,12 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     // =========================================================================
     // WARM / COOL BALANCED STUDIO LIGHTING RIG (<= 2 shadow casters)
     // =========================================================================
-    const hemiLight = new THREE.HemisphereLight('#7890b8', '#2f1f14', 0.92);
+    // Cold moonlit ambience; the room is now mostly shadow.
+    const hemiLight = new THREE.HemisphereLight('#1b222c', '#0b0c0e', 0.35);
     scene.add(hemiLight);
 
-    // Primary warm directional Key Light (casts soft isometric shadows)
-    const keyLight = new THREE.DirectionalLight('#ffd89c', 2.05);
+    // Low, cold directional key light (casts the heavy moody shadows)
+    const keyLight = new THREE.DirectionalLight('#8fa3bc', 0.8);
     keyLight.position.set(19, 28, 16);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(2048, 2048);
@@ -373,30 +374,40 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     keyLight.shadow.normalBias = 0.035;
     scene.add(keyLight);
 
-    // Cool twilight Rim Light for depth separation on gothic stone & wood edges
-    const rimLight = new THREE.DirectionalLight('#6c8bb8', 0.75);
+    // Cold rim separation for stone arches and shelf edges.
+    const rimLight = new THREE.DirectionalLight('#5c728c', 0.45);
     rimLight.position.set(-18, 16, -14);
     scene.add(rimLight);
 
-    // Subtle localized front fill so both cutaway shelves read warmly
-    const shelfFill = new THREE.DirectionalLight('#e8c48c', 0.58);
+    // Barely-there cold front fill; no warm room lamp.
+    const shelfFill = new THREE.DirectionalLight('#1b222c', 0.18);
     shelfFill.position.set(12, 8, 22);
     scene.add(shelfFill);
 
-    // Warm flickering hearth fire PointLight
-    const hearthLight = new THREE.PointLight('#ff8f3a', 18, 18, 1.55);
+    // Dim tallow candle near the hearth.
+    const hearthLight = new THREE.PointLight('#c88a4b', 4.5, 6.5, 2);
     hearthLight.position.set(-8.1, 2.3, 1.05);
     scene.add(hearthLight);
 
-    // Warm reading desk candle PointLight
-    const deskLight = new THREE.PointLight('#ffc86b', 14, 15, 1.6);
+    // Dim tallow candle on the reading desk.
+    const deskLight = new THREE.PointLight('#c88a4b', 3.4, 5.0, 2);
     deskLight.position.set(3.8, 5.2, 0.2);
     scene.add(deskLight);
 
-    // Floor stand & stained glass accent lights
-    const windowLight = new THREE.PointLight('#f2bc64', 10, 18, 1.5);
+    // Faint cold glow through the stained-glass window.
+    const windowLight = new THREE.PointLight('#5a8276', 1.0, 6.0, 2);
     windowLight.position.set(0.6, 7.2, -9.2);
     scene.add(windowLight);
+
+    // Cold arcane/CRT glow at the desk terminal/server corner.
+    const arcaneLight = new THREE.PointLight('#5a8276', 2.0, 4.5, 2);
+    arcaneLight.position.set(4.2, 3.8, 1.4);
+    scene.add(arcaneLight);
+
+    // A second dim tallow sconce by the shelves.
+    const shelfLight = new THREE.PointLight('#c88a4b', 1.4, 4.0, 2);
+    shelfLight.position.set(-1.95, 8.2, -9.8);
+    scene.add(shelfLight);
 
     // =========================================================================
     // BUILD MAGICAL VOXEL LIBRARY DIORAMA + 8 INTERACTIVE PROJECT BOOKS
@@ -611,40 +622,45 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       const isCandle = moodRef.current === 'candlelit';
       const flickerA = 1 + Math.sin(elapsed * 7.4) * 0.08 + Math.sin(elapsed * 13.1) * 0.04;
       const flickerB = 1 + Math.cos(elapsed * 6.2) * 0.05;
+      const arcanePulse = 1 + Math.sin(elapsed * 0.8) * 0.08;
       keyLight.intensity = THREE.MathUtils.damp(
         keyLight.intensity,
-        isCandle ? 2.05 : 1.18,
+        isCandle ? 0.8 : 1.05,
         4.5,
         dt,
       );
       keyLight.color.lerp(
-        isCandle ? _vec3Color('#ffd89c') : _vec3Color('#b5cbe8'),
+        isCandle ? _vec3Color('#8fa3bc') : _vec3Color('#a9c0da'),
         1 - Math.exp(-4 * dt),
       );
       hemiLight.intensity = THREE.MathUtils.damp(
         hemiLight.intensity,
-        isCandle ? 0.92 : 1.05,
+        isCandle ? 0.35 : 0.45,
         4.5,
         dt,
       );
       rimLight.intensity = THREE.MathUtils.damp(
         rimLight.intensity,
-        isCandle ? 0.72 : 1.48,
+        isCandle ? 0.45 : 0.6,
         4.5,
         dt,
       );
-      hearthLight.intensity = (isCandle ? 19 : 13.5) * flickerA;
-      deskLight.intensity = (isCandle ? 14 : 11) * flickerB;
+      hearthLight.intensity = (isCandle ? 4.5 : 3.0) * flickerA;
+      deskLight.intensity = (isCandle ? 3.4 : 2.4) * flickerB;
       windowLight.intensity = THREE.MathUtils.damp(
         windowLight.intensity,
-        isCandle ? 10 : 18,
+        isCandle ? 1.0 : 1.4,
         4,
         dt,
       );
       windowLight.color.lerp(
-        isCandle ? _vec3Color('#f2bc64') : _vec3Color('#8cb5e8'),
+        isCandle ? _vec3Color('#5a8276') : _vec3Color('#6e8fa6'),
         1 - Math.exp(-4 * dt),
       );
+      arcaneLight.intensity =
+        THREE.MathUtils.damp(arcaneLight.intensity, isCandle ? 2.0 : 2.6, 4, dt) *
+        arcanePulse;
+      shelfLight.intensity = (isCandle ? 1.4 : 1.0) * flickerB;
       // 3. Smooth damped camera preset transitions
       const goal = transitionGoalRef.current;
       if (goal.active) {

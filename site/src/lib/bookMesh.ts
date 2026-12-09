@@ -65,7 +65,7 @@ export function createInteractiveBook(
     color: new THREE.Color(book.coverColor),
     roughness: 0.52,
     metalness: 0.08,
-    emissive: new THREE.Color('#2a1d0c'),
+    emissive: new THREE.Color('#1a1414'),
     emissiveIntensity: 0.0,
   });
 
@@ -73,8 +73,8 @@ export function createInteractiveBook(
     map: coverTex,
     roughness: 0.44,
     metalness: 0.14,
-    emissive: new THREE.Color('#3a270e'),
-    emissiveIntensity: 0.08,
+    emissive: new THREE.Color('#1e1814'),
+    emissiveIntensity: 0.04,
   });
 
   const spineAccentMat = new THREE.MeshStandardMaterial({
@@ -88,12 +88,12 @@ export function createInteractiveBook(
     roughness: 0.22,
     metalness: 0.9,
     emissive: new THREE.Color(book.foilColor),
-    emissiveIntensity: 0.24,
-    envMapIntensity: 1.5,
+    emissiveIntensity: 0.12,
+    envMapIntensity: 0.7,
   });
 
   const pageMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#e3d6be'),
+    color: new THREE.Color('#c9c3b6'),
     roughness: 0.9,
     metalness: 0.0,
   });
@@ -111,11 +111,11 @@ export function createInteractiveBook(
   });
 
   const beaconMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#e8c97a'),
-    emissive: new THREE.Color('#d4a648'),
-    emissiveIntensity: 0.65,
-    roughness: 0.2,
-    metalness: 0.85,
+    color: new THREE.Color('#a33636'),
+    emissive: new THREE.Color('#8e2b2b'),
+    emissiveIntensity: 0.5,
+    roughness: 0.32,
+    metalness: 0.55,
   });
 
   disposables.push(
