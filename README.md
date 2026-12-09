@@ -65,8 +65,8 @@ output of `site/` (`site/dist`).
                          │  Cloudflare Worker  mc-pylon  │   api.taurok.com/graphql
                          │  (Pylon GraphQL)              │   runs on the edge, NOT on Oracle
                          └───────────────────────────────┘
-                                     │  TCP via Workers VPC Network binding
-                                     │  (env.MC_NETWORK.connect)
+                                     │  TCP via Workers VPC Service binding
+                                     │  (env.MC_SERVICE.connect)
                                      ▼
                          ┌───────────────────────────────┐
                          │  Cloudflare Tunnel            │   dedicated tunnel for the RCON host
@@ -79,7 +79,7 @@ output of `site/` (`site/dist`).
                          └───────────────────────────────┘
 ```
 
-### Why a VPC Network binding is required
+### Why a Workers VPC binding is required
 
 `connect()` from `cloudflare:sockets` **refuses Cloudflare IPs, `localhost`, and private IPs**.
 Because the Oracle host is behind the Cloudflare proxy (orange cloud), a Tunnel hostname
@@ -87,23 +87,28 @@ Because the Oracle host is behind the Cloudflare proxy (orange cloud), a Tunnel 
 calling `connect("rcon.internal.taurok.com", 25575)` is rejected with *"cannot connect to the
 specified address"*.
 
-The supported production path is a **Workers VPC Network binding**, built for
-"Worker → Tunnel → private TCP service". `mc-pylon/wrangler.toml` enables it:
+The supported path is **Workers VPC**. `mc-pylon/wrangler.toml` binds a scoped TCP VPC Service
+for the tunneled RCON listener and keeps the broader `cf1:network` binding as a fallback:
 
 ```toml
+[[vpc_services]]
+binding = "MC_SERVICE"
+service_id = "<mc-rcon-vpc-service-id>"
+remote = true
+
 [[vpc_networks]]
 binding = "MC_NETWORK"
 network_id = "cf1:network"   # the account's default virtual network
 remote = true
 ```
 
-`cf1:network` selects the account's default virtual network; use
-`cf1:vnet:<VIRTUAL_NETWORK_UUID>` to pin a specific virtual network instead. The Worker calls
-`env.MC_NETWORK.connect(...)` when the binding exists and otherwise falls back to
-`cloudflare:sockets` for local development.
+The Worker prefers `env.MC_SERVICE.connect(...)`. The VPC Service is pinned to the tunnel,
+host `127.0.0.1`, and port `25575`, so it cannot be used to reach arbitrary private addresses.
+If `MC_SERVICE` is absent, the Worker uses `env.MC_NETWORK.connect(...)`; local development
+falls back to `cloudflare:sockets`.
 
-`npx wrangler deploy --dry-run` (Wrangler 4) must list both `env.MC_NETWORK` and the
-`MC_HOST`/`MC_RCON_PORT` vars; if the VPC binding is missing, production RCON calls fail.
+`npx wrangler deploy --dry-run` (Wrangler 4) must list `env.MC_SERVICE`, `env.MC_NETWORK`, and
+the `MC_HOST`/`MC_RCON_PORT` vars; if the VPC binding is missing, production RCON calls fail.
 
 ### Runtime notes (Worker vs. the original Node worker)
 
@@ -178,7 +183,7 @@ npm run dev                      # Pylon + `wrangler dev --local` (prints the lo
 npm run lint                     # tsc --noEmit
 ```
 
-`--local` disables the remote VPC binding locally, so `connector()` falls back to
+`--local` disables remote VPC bindings locally, so `connector()` falls back to
 `cloudflare:sockets` while developing. To exercise the real VPC path, run
 `npx wrangler dev` with a `CLOUDFLARE_API_TOKEN`.
 
@@ -301,6 +306,11 @@ Dashboard → your tunnel → **Public Hostname → Add**:
 This creates the proxied DNS record `rcon.internal.taurok.com` → `<tunnel-id>.cfargotunnel.com`.
 It must match `MC_HOST = "rcon.internal.taurok.com"` in `mc-pylon/wrangler.toml`. If the token
 leaks, rotate it in the dashboard and update the vault.
+
+For Workers VPC, the scoped `mc-rcon` VPC Service is the actual Worker path: it references the
+tunnel ID and connects to `127.0.0.1:25575`. The public hostname is kept for external clients
+and as the `MC_HOST` value for the broader `cf1:network` fallback, not as the Worker's primary
+route.
 
 ### 3. Deploy and verify the connector
 

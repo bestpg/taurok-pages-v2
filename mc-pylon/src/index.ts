@@ -71,7 +71,17 @@ app.use("/graphql", async (c, next) => {
  * edge requires `env.MC_NETWORK.connect(...)` rather than `cloudflare:sockets`.
  */
 function connector(): Connector | undefined {
-  const network = (getContext().env as Record<string, any>).MC_NETWORK;
+  const env = getContext().env as Record<string, any>;
+
+  // Prefer the scoped TCP VPC Service: it is pinned to the tunnel and the
+  // RCON host/port, so it cannot be used to reach arbitrary private addresses.
+  const service = env.MC_SERVICE;
+  if (service && typeof service.connect === "function") {
+    return (address) => service.connect(`127.0.0.1:${address.port}`);
+  }
+
+  // Fall back to the broader VPC Network binding / plain sockets.
+  const network = env.MC_NETWORK;
   if (!network || typeof network.connect !== "function") return undefined;
   // The VPC binding takes a "host:port" string, unlike the cloudflare:sockets
   // connect() overload that also accepts a SocketAddress object.

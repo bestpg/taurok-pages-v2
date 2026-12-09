@@ -13,7 +13,14 @@ declare module "@getcronit/pylon" {
     /** Optional MOTD string surfaced by `serverStatus`. */
     MC_MOTD?: string;
     /**
-     * Optional Workers VPC Network binding used to reach RCON through the Tunnel.
+     * Scoped TCP VPC Service (`mc-rcon`) for the tunneled RCON listener.
+     * The service configuration supplies the host/port; the address is ignored.
+     */
+    MC_SERVICE?: {
+      connect: (address: string) => unknown;
+    };
+    /**
+     * Broader Workers VPC Network binding for private-network access.
      * Typed loosely: the VPC binding API is newer than the bundled workers-types.
      */
     MC_NETWORK?: {

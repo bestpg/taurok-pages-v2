@@ -82,6 +82,7 @@ const _vec3B = new THREE.Vector3();
 const _vec3C = new THREE.Vector3();
 const _camForward = new THREE.Vector3();
 const _camRight = new THREE.Vector3();
+const _camLeft = new THREE.Vector3();
 const _camUp = new THREE.Vector3();
 const _mat4 = new THREE.Matrix4();
 const _rotMat = new THREE.Matrix4();
@@ -697,9 +698,12 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       _camRight.crossVectors(_camForward, camera.up).normalize();
       _camUp.crossVectors(_camRight, _camForward).normalize();
 
-      // Orient picked-up book so its +X embossed front cover faces the viewer cleanly
+      // Orient picked-up book so its +X embossed front cover faces the viewer cleanly.
+      // Use a proper right-handed basis: X=toward camera, Y=up, Z=left.  The
+      // previous +camRight column was a reflection and mirrored the open book.
       _vec3C.copy(_camForward).negate(); // points toward camera -> local +X
-      _rotMat.makeBasis(_vec3C, _camUp, _camRight);
+      _camLeft.copy(_camRight).negate();
+      _rotMat.makeBasis(_vec3C, _camUp, _camLeft);
       _targetQuat.setFromRotationMatrix(_rotMat);
 
       const selectedId = activeIdRef.current ?? pickingIdRef.current;
@@ -760,8 +764,9 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           bh.root.scale.setScalar(s);
         }
 
-        // Swing hinged front cover open when picked up
-        bh.frontCoverPivot.rotation.y = -bh.openProgress * Math.PI * 0.68;
+        // Swing the hinged front cover away from the pages and lay it almost
+        // flat beside them, so the open spread always faces the camera.
+        bh.frontCoverPivot.rotation.y = bh.openProgress * Math.PI * 0.98;
 
         // Subtle warm golden glint on interactive spines (elevated smoothly on hover)
         const basePulse = 0.22 + Math.sin(elapsed * 1.65 + i * 0.9) * 0.08;

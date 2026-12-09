@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CornerDownLeft, Plug, RotateCcw, Terminal } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { GothicFrame } from './GothicFrame';
 
 // Build-time override (Cloudflare Pages repo variable VITE_API_URL), with the
 // production API as the fallback for local development and production builds.
@@ -14,7 +13,7 @@ const API_HOST = (() => {
   }
 })();
 
-type EntryKind = 'system' | 'command' | 'response' | 'error';
+type EntryKind = 'system' | 'command' | 'response' | 'error' | 'status';
 interface Entry {
   id: number;
   kind: EntryKind;
@@ -22,7 +21,13 @@ interface Entry {
 }
 
 interface StatusData {
-  serverStatus: { online: number; max: number; version: string | null; motd: string | null };
+  serverStatus: {
+    online: number;
+    max: number;
+    version: string | null;
+    motd: string | null;
+    players: string[];
+  };
 }
 interface PlayersData {
   players: { online: number; max: number; players: Array<{ name: string }> };
@@ -42,12 +47,10 @@ async function gql<T>(query: string): Promise<T> {
   return json.data as T;
 }
 
-const QUICK_COMMANDS = ['status', 'list', 'help'];
-
 /**
- * Interactive Minecraft console. Public read-only queries hit the live GraphQL
+ * Interactive Minecraft terminal. Public read-only queries hit the live GraphQL
  * API; the admin token is never shipped to the browser, so mutating commands are
- * intentionally disabled here.
+ * intentionally disabled here. Input lives on the terminal prompt line itself.
  */
 export const RconConsole: React.FC = () => {
   const { lang } = useI18n();
@@ -62,11 +65,12 @@ export const RconConsole: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const push = useCallback((kind: EntryKind, text: string) => {
-    setLogs((prev) => [...prev.slice(-60), { id: idRef.current++, kind, text }]);
+    setLogs((prev) => [...prev.slice(-80), { id: idRef.current++, kind, text }]);
   }, []);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight });
   }, [logs]);
 
   const fetchStatus = useCallback(
@@ -74,15 +78,25 @@ export const RconConsole: React.FC = () => {
       if (echo) push('command', 'status');
       setBusy(true);
       try {
-        const data = await gql<StatusData>('{ serverStatus { online max version motd } }');
+        const data = await gql<StatusData>(
+          '{ serverStatus { online max version motd players } }',
+        );
         const s = data.serverStatus;
         setOnline(true);
+        push('status', `online ${s.online} / ${s.max}`);
+        if (s.version || s.motd) {
+          push(
+            'system',
+            [s.version ? `version ${s.version}` : '', s.motd ?? '']
+              .filter(Boolean)
+              .join(' · '),
+          );
+        }
         push(
           'response',
-          tr(
-            `online ${s.online}/${s.max} · version ${s.version ?? '-'}${s.motd ? ' · ' + s.motd : ''}`,
-            `online ${s.online}/${s.max} · version ${s.version ?? '-'}${s.motd ? ' · ' + s.motd : ''}`,
-          ),
+          s.players.length
+            ? s.players.join(', ')
+            : tr('niemand online', 'nobody online'),
         );
       } catch (err) {
         setOnline(false);
@@ -98,9 +112,8 @@ export const RconConsole: React.FC = () => {
     [push, lang],
   );
 
-  // Initial greeting + first live status probe.
+  // Initial live status probe.
   useEffect(() => {
-    push('system', tr(`Verbinde mit ${API_HOST} …`, `Connecting to ${API_HOST} …`));
     void fetchStatus(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -110,10 +123,13 @@ export const RconConsole: React.FC = () => {
     try {
       const data = await gql<PlayersData>('{ players { online max players { name } } }');
       const p = data.players;
-      const names =
-        p.players.map((x) => x.name).join(', ') || tr('niemand online', 'nobody online');
       setOnline(true);
-      push('response', `${p.online}/${p.max} · ${names}`);
+      push('status', `online ${p.online} / ${p.max}`);
+      push(
+        'response',
+        p.players.map((x) => x.name).join(', ') ||
+          tr('niemand online', 'nobody online'),
+      );
     } catch (err) {
       setOnline(false);
       push('error', (err as Error).message);
@@ -173,142 +189,114 @@ export const RconConsole: React.FC = () => {
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     runCommand(input);
   };
 
-  const stateLabel =
-    online === null ? tr('Prüfe …', 'Checking …') : online ? tr('Live', 'Live') : tr('Offline', 'Offline');
+  const prompt = (
+    <span className="shrink-0 select-none text-[#4ade80]">taurok@bmc5:~$</span>
+  );
+  const statusLabel =
+    online === null ? 'connecting' : online ? 'live' : 'offline';
 
   return (
-    <GothicFrame
-      cornerSize="md"
-      showMedallions
-      className="flex h-full flex-col shadow-[0_20px_55px_rgba(0,0,0,0.45)]"
-      innerClassName="flex h-full flex-col p-4 sm:p-5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-hair pb-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Terminal className="h-4 w-4 shrink-0 text-brass" />
-          <div className="min-w-0">
-            <h2 className="truncate font-display text-lg font-semibold leading-tight text-ink">
-              {tr('Minecraft-Konsole', 'Minecraft console')}
-            </h2>
-            <p className="truncate text-[11px] text-ink-faint">
-              {tr(`Live-Status über ${API_HOST}`, `Live status via ${API_HOST}`)}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium ${
-              online
-                ? 'border-brass/70 bg-walnut text-brass-bright'
-                : 'border-border-ornate bg-surface-raised text-ink-muted'
-            }`}
-          >
-            <Plug className="h-3 w-3" />
-            {stateLabel}
-          </span>
-          <button
-            type="button"
-            onClick={() => fetchStatus(true)}
-            disabled={busy}
-            className="inline-flex h-7 w-7 items-center justify-center border border-border-hair text-ink-muted transition-colors hover:border-brass hover:text-ink disabled:opacity-50 shrink-0"
-            aria-label={tr('Status aktualisieren', 'Refresh status')}
-            title={tr('Aktualisieren', 'Refresh')}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        </div>
+    <div className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0b0b12] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+      {/* Terminal chrome */}
+      <div
+        className="flex items-center gap-2 border-b border-white/10 bg-[#15151e] px-4 py-2.5"
+        title={API_URL}
+      >
+        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+        <span className="ml-1 truncate font-mono text-[11px] text-white/45">
+          minecraft-server · {statusLabel}
+        </span>
+        <button
+          type="button"
+          onClick={() => fetchStatus(true)}
+          disabled={busy}
+          className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded text-white/35 transition-colors hover:bg-white/5 hover:text-white/70 disabled:opacity-40"
+          aria-label={tr('Status aktualisieren', 'Refresh status')}
+          title={tr('Aktualisieren', 'Refresh')}
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </button>
       </div>
 
-      <div className="mt-3 flex items-center gap-2 border border-border-hair bg-surface-inset px-3 py-2 font-mono text-[11px] text-ink-muted">
-        <span className="shrink-0 text-brass">Host:</span>
-        <span className="truncate text-ink">{API_URL}</span>
-      </div>
-
+      {/* Terminal output + inline prompt */}
       <div
         ref={scrollRef}
-        className="mt-3 min-h-[210px] max-h-[260px] flex-1 overflow-y-auto border border-border-ornate/60 bg-surface-inset p-3.5 font-mono text-xs leading-relaxed"
-        role="log"
-        aria-live="polite"
-        aria-label={tr('Konsolenausgabe', 'Console output')}
+        className="min-h-0 flex-1 overflow-y-auto bg-[#0b0b12] px-4 py-3 font-mono text-[12px] leading-[1.7] text-[#d8d4e4] sm:px-5"
       >
-        <div className="space-y-1.5">
+        <div className="text-white/35">
+          minecraft-server · {tr('tippe', 'type')}{' '}
+          <span className="text-[#f0a6c0]">help</span>{' '}
+          {tr('für Befehle', 'for commands')}
+        </div>
+
+        <div className="mt-2 space-y-1" role="log" aria-live="polite">
           {logs.map((entry) => {
             if (entry.kind === 'command') {
               return (
-                <div key={entry.id} className="flex items-start gap-2 text-brass-bright">
-                  <span className="select-none text-brass">&gt;</span>
-                  <span className="break-all">{entry.text}</span>
+                <div key={entry.id} className="flex gap-1.5 break-all">
+                  {prompt}
+                  <span className="text-[#f1eef8]">{entry.text}</span>
+                </div>
+              );
+            }
+            if (entry.kind === 'status') {
+              return (
+                <div key={entry.id} className="flex items-center gap-1.5 text-[#8fe3a4]">
+                  <span className="text-[#4ade80]">●</span>
+                  <span>{entry.text}</span>
                 </div>
               );
             }
             if (entry.kind === 'error') {
               return (
-                <div key={entry.id} className="break-words text-[#e08b7e]">
+                <div key={entry.id} className="break-words text-[#f87171]">
                   {entry.text}
                 </div>
               );
             }
             if (entry.kind === 'system') {
               return (
-                <div key={entry.id} className="break-words text-ink-faint">
-                  [{entry.text}]
+                <div key={entry.id} className="break-words text-white/35">
+                  {entry.text}
                 </div>
               );
             }
             return (
-              <div key={entry.id} className="break-words text-ink/90">
+              <div key={entry.id} className="break-words text-[#b9b4c8]">
                 {entry.text}
               </div>
             );
           })}
         </div>
-      </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[11px] text-ink-faint">{tr('Probiere', 'Try')}:</span>
-        {QUICK_COMMANDS.map((cmd) => (
-          <button
-            key={cmd}
-            type="button"
-            onClick={() => runCommand(cmd)}
-            className="border border-border-hair bg-surface-raised px-2 py-0.5 font-mono text-[11px] text-ink-muted transition-colors hover:border-brass hover:text-brass whitespace-nowrap shrink-0"
-          >
-            {cmd}
-          </button>
-        ))}
+        <form onSubmit={handleSubmit} className="mt-2 flex items-center gap-1.5">
+          {prompt}
+          <div className="relative min-w-0 flex-1">
+            {!input && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-0 h-[14px] w-[7px] -translate-y-1/2 animate-pulse bg-[#4ade80]"
+              />
+            )}
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              aria-label={tr('Terminal-Eingabe', 'Terminal input')}
+              className="w-full border-0 bg-transparent p-0 font-mono text-[12px] text-[#f1eef8] caret-[#4ade80] outline-none"
+            />
+          </div>
+        </form>
       </div>
-
-      <form onSubmit={handleSubmit} className="mt-3 flex items-center gap-2">
-        <div className="relative flex-1">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-xs text-brass"
-          >
-            &gt;
-          </span>
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={tr('Befehl eingeben (z. B. status, list, help) …', 'Enter a command (e.g. status, list, help) …')}
-            aria-label={tr('Befehlseingabe', 'Command input')}
-            className="w-full border border-border-ornate bg-surface-inset py-2 pr-3 pl-7 font-mono text-xs text-ink placeholder:text-ink-faint focus:border-brass focus:outline-none"
-          />
-        </div>
-        <button
-          type="submit"
-          className="inline-flex items-center gap-1.5 border border-brass bg-brass px-3.5 py-2 text-xs font-semibold text-[#120d09] transition-colors hover:bg-brass-bright whitespace-nowrap shrink-0"
-        >
-          {tr('Senden', 'Run')}
-          <CornerDownLeft className="h-3.5 w-3.5" />
-        </button>
-      </form>
-    </GothicFrame>
+    </div>
   );
 };
