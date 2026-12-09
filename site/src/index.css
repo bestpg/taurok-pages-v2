@@ -14,9 +14,12 @@
   --color-ink-muted: var(--theme-ink-muted);
   --color-ink-faint: var(--theme-ink-faint);
   --color-walnut: var(--theme-walnut);
+  /* Legacy names retained for class compatibility; brass now resolves to pewter. */
   --color-brass: var(--theme-brass);
   --color-brass-bright: var(--theme-brass-bright);
   --color-brass-dim: var(--theme-brass-dim);
+  --color-accent: var(--theme-accent);
+  --color-accent-hover: var(--theme-accent-hover);
   --color-border-hair: var(--theme-border-hair);
   --color-border-ornate: var(--theme-border-ornate);
   --color-page: var(--theme-page);
@@ -28,49 +31,53 @@
 }
 
 :root {
-  /* Aged Vellum (Optional Light Theme) */
-  --theme-canvas: #f2ebe0;
-  --theme-surface: #e9dfd0;
-  --theme-surface-raised: #f8f3ea;
-  --theme-surface-inset: #dfd3c1;
-  --theme-ink: #1e1611;
-  --theme-ink-muted: #524337;
-  --theme-ink-faint: #756252;
-  --theme-walnut: #3b281c;
-  --theme-brass: #8c6827;
-  --theme-brass-bright: #a67d30;
-  --theme-brass-dim: #b69a67;
-  --theme-border-hair: rgba(68, 47, 32, 0.22);
-  --theme-border-ornate: rgba(140, 104, 39, 0.48);
-  --theme-page: #f7f1e5;
-  --theme-page-deep: #ece2cf;
-  --theme-page-ink: #1f1712;
-  --theme-page-muted: #59493b;
-  --theme-oxblood: #6e2620;
-  --theme-moss: #2b4a36;
+  /* Cold Ashen Vellum (Optional Light Theme) */
+  --theme-canvas: #d9d7d2;
+  --theme-surface: #e4e2dd;
+  --theme-surface-raised: #efeee9;
+  --theme-surface-inset: #cfcdc8;
+  --theme-ink: #1a1c20;
+  --theme-ink-muted: #4b4f57;
+  --theme-ink-faint: #6e737b;
+  --theme-walnut: #2a2d33;
+  --theme-brass: #6e737b;
+  --theme-brass-bright: #3a3e45;
+  --theme-brass-dim: #9a9ea5;
+  --theme-border-hair: rgba(40, 44, 50, 0.2);
+  --theme-border-ornate: rgba(40, 44, 50, 0.3);
+  --theme-page: #f4f2ed;
+  --theme-page-deep: #e7e4de;
+  --theme-page-ink: #1a1c20;
+  --theme-page-muted: #4b4f57;
+  --theme-oxblood: #8e2b2b;
+  --theme-moss: #3e4a44;
+  --theme-accent: #8e2b2b;
+  --theme-accent-hover: #a33636;
 }
 
 .dark {
-  /* Candlelit Obsidian & Walnut (Default Theme) */
-  --theme-canvas: #0d0907;
-  --theme-surface: #15100c;
-  --theme-surface-raised: #1d1611;
-  --theme-surface-inset: #0a0705;
-  --theme-ink: #ebe2d3;
-  --theme-ink-muted: #afa08c;
-  --theme-ink-faint: #84735f;
-  --theme-walnut: #2d2017;
-  --theme-brass: #c8a45c;
-  --theme-brass-bright: #e0be78;
-  --theme-brass-dim: #7b6133;
-  --theme-border-hair: rgba(200, 164, 92, 0.17);
-  --theme-border-ornate: rgba(200, 164, 92, 0.42);
-  --theme-page: #19130e;
-  --theme-page-deep: #120d0a;
-  --theme-page-ink: #ebe2d3;
-  --theme-page-muted: #b0a08c;
-  --theme-oxblood: #8c3a32;
-  --theme-moss: #486b53;
+  /* Cold Iron-Obsidian & Weathered Slate (Default Theme) */
+  --theme-canvas: #0b0c0e;
+  --theme-surface: #121417;
+  --theme-surface-raised: #181b1f;
+  --theme-surface-inset: #0e1013;
+  --theme-ink: #d6d2c9;
+  --theme-ink-muted: #7b7f87;
+  --theme-ink-faint: #6e737b;
+  --theme-walnut: #1a1d21;
+  --theme-brass: #a7adb6;
+  --theme-brass-bright: #c7cbd1;
+  --theme-brass-dim: #6e737b;
+  --theme-border-hair: rgba(180, 186, 196, 0.1);
+  --theme-border-ornate: rgba(180, 186, 196, 0.16);
+  --theme-page: #14161a;
+  --theme-page-deep: #0f1114;
+  --theme-page-ink: #d6d2c9;
+  --theme-page-muted: #7b7f87;
+  --theme-oxblood: #8e2b2b;
+  --theme-moss: #3e4a44;
+  --theme-accent: #8e2b2b;
+  --theme-accent-hover: #a33636;
 }
 
 @layer base {
@@ -93,16 +100,25 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--theme-brass);
+    outline: 2px solid var(--theme-accent);
     outline-offset: 2px;
+  }
+
+  /* Crisp, forged corners: 3px on interactive surfaces and bordered cards. */
+  button,
+  input,
+  textarea,
+  select,
+  [class~="border"] {
+    border-radius: 3px;
   }
 }
 
-/* Subtle archival woven paper vignette — zero harsh gradients */
+/* Cold archival vignette — iron glare with a faint dried-blood undertone. */
 .archival-backdrop {
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200, 164, 92, 0.065), transparent 65%),
-    radial-gradient(ellipse 60% 45% at 85% 90%, rgba(92, 56, 32, 0.08), transparent 70%);
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(180, 186, 196, 0.05), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 90%, rgba(142, 43, 43, 0.06), transparent 70%);
 }
 
 /* Delicate gothic diamond repeating border trim */

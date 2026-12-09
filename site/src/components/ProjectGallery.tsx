@@ -82,7 +82,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                   onClick={() => setSelectedCategory(category)}
                   className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-walnut text-brass-bright border border-brass/70'
+                      ? 'bg-accent/10 text-accent-hover border border-accent/70'
                       : 'border border-transparent text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -103,7 +103,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
               aria-pressed={viewMode === 'grid'}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === 'grid'
-                  ? 'bg-walnut text-brass-bright'
+                  ? 'bg-accent/10 text-accent-hover'
                   : 'text-ink-muted hover:text-ink'
               }`}
               title={t({ de: 'Rasteransicht', en: 'Grid view' })}
@@ -117,7 +117,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
               aria-pressed={viewMode === 'list'}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === 'list'
-                  ? 'bg-walnut text-brass-bright'
+                  ? 'bg-accent/10 text-accent-hover'
                   : 'text-ink-muted hover:text-ink'
               }`}
               title={t({ de: 'Katalog-Listenansicht', en: 'Catalogue list view' })}

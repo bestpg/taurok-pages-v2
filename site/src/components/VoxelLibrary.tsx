@@ -976,7 +976,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
                     onClick={() => applyCameraPreset(preset.id)}
                     className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'border border-brass bg-walnut text-brass-bright'
+                        ? 'border border-accent/70 bg-accent/10 text-accent-hover'
                         : 'border border-transparent text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -994,7 +994,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               onClick={() => setIndexOpen((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 indexOpen
-                  ? 'border border-brass bg-walnut text-brass-bright'
+                  ? 'border border-accent/70 bg-accent/10 text-accent-hover'
                   : 'border border-border-hair text-ink hover:border-brass'
               }`}
               aria-expanded={indexOpen}

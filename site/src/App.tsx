@@ -165,7 +165,7 @@ export function App() {
             <button
               type="button"
               onClick={scrollToContact}
-              className="border border-brass bg-brass px-4 py-2 text-xs font-semibold text-[#120d09] transition-colors hover:bg-brass-bright whitespace-nowrap shrink-0"
+              className="border border-accent bg-accent px-4 py-2 text-xs font-semibold text-[#F2EFE7] transition-colors hover:bg-accent-hover whitespace-nowrap shrink-0"
             >
               {t(COPY.cta)}
             </button>
@@ -233,7 +233,7 @@ export function App() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a
                   href="#library"
-                  className="inline-flex items-center gap-2 border border-brass bg-brass px-5 py-2.5 text-xs font-semibold text-[#120d09] transition-colors hover:bg-brass-bright whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 text-xs font-semibold text-[#F2EFE7] transition-colors hover:bg-accent-hover whitespace-nowrap shrink-0"
                 >
                   {t(COPY.explore)}
                   <ArrowDown className="h-3.5 w-3.5" />

@@ -50,7 +50,7 @@ async function gql<T>(query: string): Promise<T> {
 /**
  * Interactive Minecraft terminal. Public read-only queries hit the live GraphQL
  * API; the admin token is never shipped to the browser, so mutating commands are
- * intentionally disabled here. Input lives on the terminal prompt line itself.
+ * intentionally disabled here. The input lives on the terminal prompt line.
  */
 export const RconConsole: React.FC = () => {
   const { lang } = useI18n();
@@ -108,11 +108,9 @@ export const RconConsole: React.FC = () => {
         setBusy(false);
       }
     },
-    // tr depends on lang
     [push, lang],
   );
 
-  // Initial live status probe.
   useEffect(() => {
     void fetchStatus(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -195,44 +193,43 @@ export const RconConsole: React.FC = () => {
   };
 
   const prompt = (
-    <span className="shrink-0 select-none text-[#4ade80]">taurok@bmc5:~$</span>
+    <span className="shrink-0 select-none text-[#8E2B2B]">taurok@bmc5:~$</span>
   );
-  const statusLabel =
-    online === null ? 'connecting' : online ? 'live' : 'offline';
+  const statusLabel = online === null ? 'connecting' : online ? 'live' : 'offline';
 
   return (
-    <div className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0b0b12] shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
-      {/* Terminal chrome */}
+    <div className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-[3px] border border-[rgba(180,186,196,0.2)] bg-[#101215]">
+      {/* Inlaid iron header: hairline division, wax status bead, quiet refresh */}
       <div
-        className="flex items-center gap-2 border-b border-white/10 bg-[#15151e] px-4 py-2.5"
+        className="flex items-center gap-2 border-b border-[rgba(180,186,196,0.16)] bg-[#0c0e10] px-3 py-2"
         title={API_URL}
       >
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-1 truncate font-mono text-[11px] text-white/45">
+        <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#8E2B2B] motion-reduce:animate-none" />
+        <span className="truncate font-mono text-[11px] text-[#7B7F87]">
           minecraft-server · {statusLabel}
         </span>
-        <button
-          type="button"
-          onClick={() => fetchStatus(true)}
-          disabled={busy}
-          className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded text-white/35 transition-colors hover:bg-white/5 hover:text-white/70 disabled:opacity-40"
-          aria-label={tr('Status aktualisieren', 'Refresh status')}
-          title={tr('Aktualisieren', 'Refresh')}
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-        </button>
+        <span className="ml-auto flex items-center border-l border-[rgba(180,186,196,0.16)] pl-2">
+          <button
+            type="button"
+            onClick={() => fetchStatus(true)}
+            disabled={busy}
+            className="inline-flex h-6 w-6 items-center justify-center rounded-[3px] text-[#7B7F87] transition-colors hover:text-[#D6D2C9] disabled:opacity-40"
+            aria-label={tr('Status aktualisieren', 'Refresh status')}
+            title={tr('Aktualisieren', 'Refresh')}
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        </span>
       </div>
 
       {/* Terminal output + inline prompt */}
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto bg-[#0b0b12] px-4 py-3 font-mono text-[12px] leading-[1.7] text-[#d8d4e4] sm:px-5"
+        className="min-h-0 flex-1 overflow-y-auto bg-[#101215] px-4 py-3 font-mono text-[12px] leading-[1.6] text-[#D6D2C9] sm:px-5"
       >
-        <div className="text-white/35">
+        <div className="text-[#6E737B]">
           minecraft-server · {tr('tippe', 'type')}{' '}
-          <span className="text-[#f0a6c0]">help</span>{' '}
+          <span className="text-[#8E2B2B]">help</span>{' '}
           {tr('für Befehle', 'for commands')}
         </div>
 
@@ -242,34 +239,34 @@ export const RconConsole: React.FC = () => {
               return (
                 <div key={entry.id} className="flex gap-1.5 break-all">
                   {prompt}
-                  <span className="text-[#f1eef8]">{entry.text}</span>
+                  <span className="text-[#D6D2C9]">{entry.text}</span>
                 </div>
               );
             }
             if (entry.kind === 'status') {
               return (
-                <div key={entry.id} className="flex items-center gap-1.5 text-[#8fe3a4]">
-                  <span className="text-[#4ade80]">●</span>
+                <div key={entry.id} className="flex items-center gap-1.5 text-[#D6D2C9]">
+                  <span className="text-[#8E2B2B]">●</span>
                   <span>{entry.text}</span>
                 </div>
               );
             }
             if (entry.kind === 'error') {
               return (
-                <div key={entry.id} className="break-words text-[#f87171]">
+                <div key={entry.id} className="break-words text-[#A33636]">
                   {entry.text}
                 </div>
               );
             }
             if (entry.kind === 'system') {
               return (
-                <div key={entry.id} className="break-words text-white/35">
+                <div key={entry.id} className="break-words text-[#6E737B]">
                   {entry.text}
                 </div>
               );
             }
             return (
-              <div key={entry.id} className="break-words text-[#b9b4c8]">
+              <div key={entry.id} className="break-words text-[#D6D2C9]">
                 {entry.text}
               </div>
             );
@@ -282,7 +279,7 @@ export const RconConsole: React.FC = () => {
             {!input && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-0 h-[14px] w-[7px] -translate-y-1/2 bg-[#4ade80]"
+                className="pointer-events-none absolute top-1/2 left-0 h-[13px] w-px -translate-y-1/2 animate-pulse bg-[#8E2B2B] motion-reduce:animate-none"
               />
             )}
             <input
@@ -292,8 +289,8 @@ export const RconConsole: React.FC = () => {
               spellCheck={false}
               autoComplete="off"
               aria-label={tr('Terminal-Eingabe', 'Terminal input')}
-              className={`w-full border-0 bg-transparent p-0 font-mono text-[12px] text-[#f1eef8] outline-none ${
-                input ? 'caret-[#4ade80]' : 'caret-transparent'
+              className={`w-full border-0 bg-transparent p-0 font-mono text-[12px] text-[#D6D2C9] outline-none ${
+                input ? 'caret-[#8E2B2B]' : 'caret-transparent'
               }`}
             />
           </div>

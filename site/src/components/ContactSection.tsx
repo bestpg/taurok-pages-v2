@@ -63,7 +63,7 @@ export const ContactSection: React.FC = () => {
             <div className="flex flex-col gap-4">
               <a
                 href={`mailto:${EMAIL}`}
-                className="group flex items-center justify-between gap-4 border border-brass bg-brass px-5 py-4 text-[#120d09] transition-colors hover:bg-brass-bright"
+                className="group flex items-center justify-between gap-4 border border-accent bg-accent px-5 py-4 text-[#F2EFE7] transition-colors hover:bg-accent-hover"
               >
                 <span className="inline-flex items-center gap-3">
                   <Mail className="h-5 w-5" />

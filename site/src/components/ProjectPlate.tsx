@@ -23,29 +23,29 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
   if (project.plateVariant === 'hearthstone-tokens') {
     return (
       <div
-        className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#130e0b] p-5 text-[#ebe2d3] sm:p-6 ${className}`}
+        className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0B0C0E] p-5 text-ink sm:p-6 ${className}`}
         role="img"
         aria-label={project.imageAlt}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-3 border border-[#c8a45c]/30"
+          className="pointer-events-none absolute inset-3 border border-[#A7ADB6]/30"
         />
-        <div className="relative z-10 flex items-center justify-between text-[11px] font-mono tabular-nums text-[#c8a45c]/90">
+        <div className="relative z-10 flex items-center justify-between text-[11px] font-mono tabular-nums text-[#A7ADB6]/90">
           <span>Plate VII · Token Matrix</span>
           <span>WCAG AAA Verified</span>
         </div>
 
         <div className="relative z-10 my-auto grid grid-cols-4 gap-2.5 py-4">
           {[
-            { name: 'Obsidian', hex: '#0D0907', ratio: '16.4:1', fg: '#ebe2d3' },
-            { name: 'Walnut', hex: '#2D2017', ratio: '11.2:1', fg: '#ebe2d3' },
-            { name: 'Oxblood', hex: '#5C241E', ratio: '8.7:1', fg: '#f0e6d2' },
-            { name: 'Brass', hex: '#C8A45C', ratio: '8.1:1', fg: '#140e0a' },
+            { name: 'Obsidian', hex: '#0B0C0E', ratio: '16.4:1', fg: '#D6D2C9' },
+            { name: 'Slate', hex: '#121417', ratio: '11.2:1', fg: '#D6D2C9' },
+            { name: 'Wax', hex: '#8E2B2B', ratio: '8.7:1', fg: '#F2EFE7' },
+            { name: 'Pewter', hex: '#A7ADB6', ratio: '8.1:1', fg: '#0B0C0E' },
           ].map((swatch) => (
             <div
               key={swatch.name}
-              className="flex flex-col justify-between border border-[#c8a45c]/35 p-2.5 aspect-[3/4]"
+              className="flex flex-col justify-between border border-[#A7ADB6]/35 p-2.5 aspect-[3/4]"
               style={{ backgroundColor: swatch.hex, color: swatch.fg }}
             >
               <span className="font-mono text-[10px] tabular-nums opacity-85">
@@ -61,16 +61,16 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
           ))}
         </div>
 
-        <div className="relative z-10 flex items-end justify-between border-t border-[#c8a45c]/25 pt-3">
+        <div className="relative z-10 flex items-end justify-between border-t border-[#A7ADB6]/25 pt-3">
           <div>
-            <p className="font-display text-xl italic leading-none text-[#ebe2d3]">
+            <p className="font-display text-xl italic leading-none text-ink">
               Aa Bb Gg 0123
             </p>
-            <p className="mt-1 text-[11px] text-[#afa08c]">
+            <p className="mt-1 text-[11px] text-ink-muted">
               48 headless primitives · zero runtime CSS
             </p>
           </div>
-          <span className="font-mono text-[10px] tabular-nums text-[#c8a45c]">
+          <span className="font-mono text-[10px] tabular-nums text-[#A7ADB6]">
             4px / 8px / 16px
           </span>
         </div>
@@ -81,7 +81,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
   if (project.plateVariant === 'loom-lattice') {
     return (
       <div
-        className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#110c09] p-5 text-[#ebe2d3] ${className}`}
+        className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0B0C0E] p-5 text-ink ${className}`}
         role="img"
         aria-label={project.imageAlt}
       >
@@ -92,7 +92,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
           aria-hidden="true"
         >
           {/* Fine isometric architectural blueprint grid */}
-          <g stroke="#c8a45c" strokeOpacity="0.11" strokeWidth="0.75">
+          <g stroke="#A7ADB6" strokeOpacity="0.11" strokeWidth="0.75">
             {Array.from({ length: 15 }).map((_, i) => (
               <line key={`h-${i}`} x1="0" y1={i * 22} x2="400" y2={i * 22} />
             ))}
@@ -106,7 +106,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
             y="22"
             width="356"
             height="256"
-            stroke="#c8a45c"
+            stroke="#A7ADB6"
             strokeOpacity="0.4"
             strokeWidth="1"
           />
@@ -115,12 +115,12 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
             y="30"
             width="340"
             height="240"
-            stroke="#c8a45c"
+            stroke="#A7ADB6"
             strokeOpacity="0.22"
             strokeWidth="0.75"
           />
           {/* Central eight-fold gothic rose window & isometric cube wireframe */}
-          <g transform="translate(200 150)" stroke="#c8a45c">
+          <g transform="translate(200 150)" stroke="#A7ADB6">
             <circle r="86" strokeOpacity="0.52" strokeWidth="1" />
             <circle r="78" strokeOpacity="0.28" strokeWidth="0.75" strokeDasharray="3 4" />
             <circle r="54" strokeOpacity="0.65" strokeWidth="1" />
@@ -140,27 +140,27 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
             {/* Embedded isometric voxel cube center */}
             <polygon
               points="0,-32 28,-16 28,16 0,32 -28,16 -28,-16"
-              fill="#2a1d14"
+              fill="#121417"
               fillOpacity="0.85"
-              stroke="#e0be78"
+              stroke="#8E2B2B"
               strokeWidth="1.25"
             />
             <path
               d="M0,-32 L0,0 M28,-16 L0,0 M-28,-16 L0,0 M0,0 L0,32"
-              stroke="#e0be78"
+              stroke="#8E2B2B"
               strokeOpacity="0.85"
               strokeWidth="1"
             />
-            <circle r="3.2" fill="#e0be78" />
+            <circle r="3.2" fill="#8E2B2B" />
           </g>
         </svg>
 
-        <div className="relative z-10 flex items-center justify-between px-3 pt-2 text-[11px] font-mono tabular-nums text-[#c8a45c]">
+        <div className="relative z-10 flex items-center justify-between px-3 pt-2 text-[11px] font-mono tabular-nums text-[#A7ADB6]">
           <span>Plate VIII · 8-Fold Rosette</span>
           <span>r = 86 · θ = 45°</span>
         </div>
-        <div className="relative z-10 flex items-center justify-between px-3 pb-2 text-[11px] text-[#afa08c]">
-          <span className="font-display text-sm italic text-[#ebe2d3]">
+        <div className="relative z-10 flex items-center justify-between px-3 pb-2 text-[11px] text-ink-muted">
+          <span className="font-display text-sm italic text-ink">
             Parametric tracery composer
           </span>
           <span className="font-mono tabular-nums">1.1KB SVG</span>

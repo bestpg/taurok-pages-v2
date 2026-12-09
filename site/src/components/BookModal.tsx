@@ -166,7 +166,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                     onClick={() => handleSwitchSpread('overview')}
                     className={`px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       spread === 'overview'
-                        ? 'bg-surface-raised text-brass'
+                        ? 'bg-accent/10 text-accent-hover'
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -179,7 +179,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                     onClick={() => handleSwitchSpread('architecture')}
                     className={`px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       spread === 'architecture'
-                        ? 'bg-surface-raised text-brass'
+                        ? 'bg-accent/10 text-accent-hover'
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -352,7 +352,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleCopyDemoUrl('demo', project.liveUrl)}
-                            className="inline-flex items-center gap-1.5 border border-brass bg-brass px-4 py-2 text-xs font-semibold text-[#120d09] transition-colors hover:bg-brass-bright whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1.5 border border-accent bg-accent px-4 py-2 text-xs font-semibold text-[#F2EFE7] transition-colors hover:bg-accent-hover whitespace-nowrap shrink-0"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             {copiedLink === 'demo' ? t({ de: 'URL kopiert', en: 'URL copied' }) : t({ de: 'Live-URL kopieren', en: 'Copy live URL' })}
@@ -456,7 +456,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                           {project.codeExcerpt.caption}
                         </p>
 
-                        <pre className="mt-4 overflow-x-auto border border-border-ornate bg-surface-inset p-4 font-mono text-xs leading-relaxed text-[#e6dac6]">
+                        <pre className="mt-4 overflow-x-auto border border-border-ornate bg-surface-inset p-4 font-mono text-xs leading-relaxed text-ink">
                           <code>{project.codeExcerpt.snippet}</code>
                         </pre>
 
