@@ -282,7 +282,7 @@ export const RconConsole: React.FC = () => {
             {!input && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-0 h-[14px] w-[7px] -translate-y-1/2 animate-pulse bg-[#4ade80]"
+                className="pointer-events-none absolute top-1/2 left-0 h-[14px] w-[7px] -translate-y-1/2 bg-[#4ade80]"
               />
             )}
             <input
@@ -292,7 +292,9 @@ export const RconConsole: React.FC = () => {
               spellCheck={false}
               autoComplete="off"
               aria-label={tr('Terminal-Eingabe', 'Terminal input')}
-              className="w-full border-0 bg-transparent p-0 font-mono text-[12px] text-[#f1eef8] caret-[#4ade80] outline-none"
+              className={`w-full border-0 bg-transparent p-0 font-mono text-[12px] text-[#f1eef8] outline-none ${
+                input ? 'caret-[#4ade80]' : 'caret-transparent'
+              }`}
             />
           </div>
         </form>

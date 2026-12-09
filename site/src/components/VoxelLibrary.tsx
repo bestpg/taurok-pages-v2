@@ -764,9 +764,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           bh.root.scale.setScalar(s);
         }
 
-        // Swing the hinged front cover away from the pages and lay it almost
-        // flat beside them, so the open spread always faces the camera.
-        bh.frontCoverPivot.rotation.y = bh.openProgress * Math.PI * 0.98;
+        // Swing the hinged front cover toward the viewer/left and lay it almost
+        // flat beside the pages. The negative direction keeps the cover on the
+        // front side of the book instead of folding it in behind the pages.
+        bh.frontCoverPivot.rotation.y = -bh.openProgress * Math.PI * 0.98;
 
         // Subtle warm golden glint on interactive spines (elevated smoothly on hover)
         const basePulse = 0.22 + Math.sin(elapsed * 1.65 + i * 0.9) * 0.08;
