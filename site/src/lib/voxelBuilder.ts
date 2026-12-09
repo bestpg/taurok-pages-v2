@@ -2,8 +2,16 @@ import * as THREE from 'three';
 
 export type VoxelMaterialKind =
   | 'wood'
+  | 'oak'
+  | 'ebony'
+  | 'oxblood'
   | 'stone'
+  | 'slate'
   | 'brass'
+  | 'bronze'
+  | 'verdigris'
+  | 'globe'
+  | 'globeGrid'
   | 'fabric'
   | 'paper'
   | 'wax'
@@ -66,6 +74,31 @@ function remapVoxelColor(hex: string, kind: VoxelMaterialKind): string {
         [1, '#2c261f'],
       ]);
       break;
+    case 'oak':
+      out = pickVoxelTone(hsl.l, [
+        [0.08, '#1a130e'],
+        [0.12, '#201710'],
+        [0.16, '#261b14'],
+        [0.22, '#2e2219'],
+        [1, '#3a2c20'],
+      ]);
+      break;
+    case 'ebony':
+      out = pickVoxelTone(hsl.l, [
+        [0.08, '#0f0d0b'],
+        [0.12, '#13110f'],
+        [0.16, '#161311'],
+        [1, '#1a1714'],
+      ]);
+      break;
+    case 'oxblood':
+      out = pickVoxelTone(hsl.l, [
+        [0.1, '#2a1212'],
+        [0.15, '#341616'],
+        [0.2, '#3d1a1a'],
+        [1, '#4a2020'],
+      ]);
+      break;
     case 'stone':
       out = pickVoxelTone(hsl.l, [
         [0.05, '#0a0c0f'],
@@ -73,6 +106,14 @@ function remapVoxelColor(hex: string, kind: VoxelMaterialKind): string {
         [0.14, '#181d22'],
         [0.2, '#20262c'],
         [1, '#2a3037'],
+      ]);
+      break;
+    case 'slate':
+      out = pickVoxelTone(hsl.l, [
+        [0.08, '#121418'],
+        [0.13, '#15171b'],
+        [0.18, '#191c21'],
+        [1, '#1f2329'],
       ]);
       break;
     case 'brass':
@@ -106,6 +147,36 @@ function remapVoxelColor(hex: string, kind: VoxelMaterialKind): string {
           [1, '#4a2222'],
         ]);
       }
+      break;
+    case 'bronze':
+      out = pickVoxelTone(hsl.l, [
+        [0.2, '#4a3a22'],
+        [0.3, '#5a472a'],
+        [0.4, '#6e5834'],
+        [1, '#7e6740'],
+      ]);
+      break;
+    case 'verdigris':
+      out = pickVoxelTone(hsl.l, [
+        [0.2, '#243a34'],
+        [0.3, '#2e4a42'],
+        [0.4, '#3d5c54'],
+        [1, '#4e7268'],
+      ]);
+      break;
+    case 'globe':
+      out = pickVoxelTone(hsl.l, [
+        [0.1, '#101a22'],
+        [0.16, '#17242e'],
+        [1, '#1e2e3a'],
+      ]);
+      break;
+    case 'globeGrid':
+      out = pickVoxelTone(hsl.l, [
+        [0.2, '#2a4250'],
+        [0.32, '#3a5a6a'],
+        [1, '#4a6e7e'],
+      ]);
       break;
     case 'fabric':
       if (hsl.h > 0.22 && hsl.h < 0.52) {
@@ -499,10 +570,34 @@ export function createVoxelMaterialLibrary(
       roughness: 0.78,
       metalness: 0.04,
     }),
+    oak: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.68,
+      metalness: 0.03,
+    }),
+    ebony: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.58,
+      metalness: 0.04,
+    }),
+    oxblood: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.48,
+      metalness: 0.08,
+    }),
     stone: new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: faceTex,
       roughness: 0.94,
+      metalness: 0.02,
+    }),
+    slate: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.96,
       metalness: 0.02,
     }),
     brass: new THREE.MeshStandardMaterial({
@@ -510,6 +605,30 @@ export function createVoxelMaterialLibrary(
       roughness: 0.42,
       metalness: 0.58,
       envMapIntensity: 0.5,
+    }),
+    bronze: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.38,
+      metalness: 0.55,
+      envMapIntensity: 0.7,
+    }),
+    verdigris: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.55,
+      metalness: 0.35,
+      envMapIntensity: 0.55,
+    }),
+    globe: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.72,
+      metalness: 0.05,
+    }),
+    globeGrid: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.5,
+      metalness: 0.2,
     }),
     fabric: new THREE.MeshStandardMaterial({
       color: 0xffffff,
