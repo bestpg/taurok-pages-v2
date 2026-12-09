@@ -233,12 +233,16 @@ export const BookModal: React.FC<BookModalProps> = ({
                         </div>
 
                         {/* Framed 4:3 High-Res Plate */}
-                        <div className="relative aspect-[4/3] w-full border border-border-ornate p-1.5 bg-page-deep">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden border border-[rgba(180,186,196,0.2)] p-1.5 bg-page-deep">
                           <ProjectPlate project={project} />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 shadow-[inset_0_0_28px_rgba(11,12,14,0.75)]"
+                          />
                         </div>
 
                         <p className="mt-2.5 text-xs italic text-page-muted">
-                          {t({ de: 'Abb. 1 —', en: 'Fig. 1 —' })} {project.subtitle}
+                          {t({ de: 'Abb. 1 ·', en: 'Fig. 1 ·' })} {project.subtitle}
                         </p>
                       </div>
 
@@ -340,7 +344,7 @@ export const BookModal: React.FC<BookModalProps> = ({
 
                         {/* Unboxed technology stack with subtle middot separators */}
                         <div className="mt-5">
-                          <p className="text-xs text-page-muted">{t({ de: 'Gebaut mit', en: 'Crafted with' })}</p>
+                          <p className="text-xs text-page-muted">{t({ de: 'Stack', en: 'Stack' })}</p>
                           <p className="mt-1 text-sm text-page-ink">
                             {project.stack.join(' · ')}
                           </p>
@@ -404,8 +408,12 @@ export const BookModal: React.FC<BookModalProps> = ({
                           {t({ de: 'Systemarchitektur &amp; Entscheidungen', en: 'System architecture & decisions' })}
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed text-page-muted">
-                          {t({ de: 'Wichtige technische Abwägungen, dokumentiert während der Entwicklung von', en: 'Key technical tradeoffs documented during the build of' })}{' '}
-                          <span className="italic text-page-ink">{project.title}</span>.
+                          {t({ de: 'Wie ', en: 'How ' })}
+                          <span className="italic text-page-ink">{project.title}</span>
+                          {t({
+                            de: ' aufgebaut ist und worauf ich geachtet habe.',
+                            en: ' is wired up and what mattered during the build.',
+                          })}
                         </p>
 
                         <ol className="mt-6 space-y-5">
@@ -462,7 +470,7 @@ export const BookModal: React.FC<BookModalProps> = ({
 
                         <div className="mt-6 border border-border-hair bg-page-deep p-4">
                           <p className="font-display text-base font-semibold text-page-ink">
-                            {t({ de: 'Technik-Stack im Einsatz', en: 'Production stack breakdown' })}
+                            {t({ de: 'Verwendete Tools', en: 'Tools used' })}
                           </p>
                           <p className="mt-2 text-sm leading-relaxed text-page-muted">
                             {project.stack.join(' · ')}

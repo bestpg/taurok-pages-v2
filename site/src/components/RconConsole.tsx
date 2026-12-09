@@ -18,6 +18,8 @@ interface Entry {
   id: number;
   kind: EntryKind;
   text: string;
+  /** Render-time localized variant so status lines follow the active language. */
+  locale?: 'emptyPlayers' | 'serverError';
 }
 
 interface StatusData {
@@ -64,9 +66,12 @@ export const RconConsole: React.FC = () => {
   const idRef = useRef(1);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const push = useCallback((kind: EntryKind, text: string) => {
-    setLogs((prev) => [...prev.slice(-80), { id: idRef.current++, kind, text }]);
-  }, []);
+  const push = useCallback(
+    (kind: EntryKind, text: string, locale?: Entry['locale']) => {
+      setLogs((prev) => [...prev.slice(-80), { id: idRef.current++, kind, text, locale }]);
+    },
+    [],
+  );
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -94,15 +99,15 @@ export const RconConsole: React.FC = () => {
         }
         push(
           'response',
-          s.players.length
-            ? s.players.join(', ')
-            : tr('niemand online', 'nobody online'),
+          s.players.length ? s.players.join(', ') : '',
+          s.players.length ? undefined : 'emptyPlayers',
         );
       } catch (err) {
         setOnline(false);
         push(
           'error',
-          `${tr('Server nicht erreichbar', 'Server unreachable')} — ${(err as Error).message}`,
+          (err as Error).message,
+          'serverError',
         );
       } finally {
         setBusy(false);
@@ -125,12 +130,16 @@ export const RconConsole: React.FC = () => {
       push('status', `online ${p.online} / ${p.max}`);
       push(
         'response',
-        p.players.map((x) => x.name).join(', ') ||
-          tr('niemand online', 'nobody online'),
+        p.players.map((x) => x.name).join(', '),
+        p.players.length ? undefined : 'emptyPlayers',
       );
     } catch (err) {
       setOnline(false);
-      push('error', (err as Error).message);
+      push(
+        'error',
+        (err as Error).message,
+        'serverError',
+      );
     } finally {
       setBusy(false);
     }
@@ -153,8 +162,8 @@ export const RconConsole: React.FC = () => {
       push(
         'response',
         tr(
-          'Öffentlich: status, list, whoami, help, clear. Befehle wie say/weather/kick brauchen das Admin-Token und sind im öffentlichen Demo deaktiviert.',
-          'Public: status, list, whoami, help, clear. Commands such as say/weather/kick need the admin token and are disabled in the public demo.',
+          'Frei: status, list, whoami, help, clear. Sachen wie say, weather oder kick brauchen mein Token und sind hier deaktiviert.',
+          'Open: status, list, whoami, help, clear. Stuff like say, weather, or kick needs my token and is disabled here.',
         ),
       );
       return;
@@ -175,15 +184,15 @@ export const RconConsole: React.FC = () => {
       push(
         'error',
         tr(
-          'Verwaltungsbefehl — im öffentlichen Demo deaktiviert.',
-          'Admin command — disabled in the public demo.',
+          'Netter Versuch, aber dafür brauchst du das Admin-Token.',
+          'Nice try, but you need the admin token for that.',
         ),
       );
       return;
     }
     push(
       'error',
-      tr(`Unbekannter Befehl "${cmd}". Tippe "help".`, `Unknown command "${cmd}". Type "help".`),
+      tr(`"${cmd}" gibt's nicht. Probier "help".`, `"${cmd}" isn't a command. Try "help".`),
     );
   };
 
@@ -229,12 +238,17 @@ export const RconConsole: React.FC = () => {
       >
         <div className="text-[#6E737B]">
           minecraft-server · {tr('tippe', 'type')}{' '}
-          <span className="text-[#8E2B2B]">help</span>{' '}
-          {tr('für Befehle', 'for commands')}
+          <span className="text-[#8E2B2B]">help</span>
         </div>
 
         <div className="mt-2 space-y-1" role="log" aria-live="polite">
           {logs.map((entry) => {
+            const displayText =
+              entry.locale === 'emptyPlayers'
+                ? tr('gerade niemand online', 'nobody online right now')
+                : entry.locale === 'serverError'
+                  ? `${tr('Server antwortet nicht', 'Server not responding')}: ${entry.text}`
+                  : entry.text;
             if (entry.kind === 'command') {
               return (
                 <div key={entry.id} className="flex gap-1.5 break-all">
@@ -254,7 +268,7 @@ export const RconConsole: React.FC = () => {
             if (entry.kind === 'error') {
               return (
                 <div key={entry.id} className="break-words text-[#A33636]">
-                  {entry.text}
+                  {displayText}
                 </div>
               );
             }
@@ -267,7 +281,7 @@ export const RconConsole: React.FC = () => {
             }
             return (
               <div key={entry.id} className="break-words text-[#D6D2C9]">
-                {entry.text}
+                {displayText}
               </div>
             );
           })}

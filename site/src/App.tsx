@@ -35,45 +35,45 @@ const RIBBON_ITEMS = [
 
 const COPY = {
   eyebrow: {
-    de: 'Softwareentwickler in Ausbildung · HTL Wien West · Wien',
-    en: 'Software developer in training · HTL Wien West · Vienna',
+    de: 'HTL Wien West (IT) · Wien',
+    en: 'HTL Wien West (IT) · Vienna',
   },
-  heroRole: { de: 'Software & Sorgfalt', en: 'Software & craft' },
+  heroRole: { de: 'Linux, C# & Web', en: 'Linux, C# & Web' },
   heroStack: 'Linux · C# · React · Three.js',
-  heroLead: { de: 'Saubere Software, mit ', en: 'Clean software, built with ' },
-  heroAccent: { de: 'Sorgfalt', en: 'care' },
-  heroTail: { de: ' gebaut', en: '' },
+  heroLead: { de: 'Ich baue Zeug, ', en: 'I build things ' },
+  heroAccent: { de: 'das wirklich', en: 'that actually' },
+  heroTail: { de: ' läuft.', en: ' run.' },
   heroBody: {
-    de: 'Ich baue Dinge, die mich wirklich interessieren — vom eigenen Linux-Server über C#-Anwendungen bis zu interaktiven Web-Frontends. Hier findest du meine Projekte als Bücher in einer 3D-Bibliothek.',
-    en: 'I build the things that genuinely interest me — from my own Linux server and C# apps to interactive web frontends. Here you will find my projects as books in a 3D library.',
+    de: 'Statt fertiger Baukästen setze ich lieber alles selbst auf: vom Ubuntu-Server mit Cron-Backups bis zu C#-Tools und kleinen APIs. Meine bisherigen Projekte stehen hier als Bücher im Regal.',
+    en: 'Instead of off-the-shelf panels, I prefer wiring things up myself, from an Ubuntu server with cron backups to C# tools and small APIs. My projects so far sit on the shelves below.',
   },
-  explore: { de: '3D-Bibliothek', en: 'Explore 3D library' },
-  gallery: { de: 'Galerie', en: 'Gallery' },
-  cta: { de: 'Kontakt', en: 'Contact' },
-  libraryKicker: { de: 'Interaktives Archiv', en: 'Interactive archive' },
-  libraryTitle: { de: 'Die isometrische Bibliothek', en: 'The isometric library' },
+  explore: { de: 'Ins Archiv', en: 'Enter Archive' },
+  gallery: { de: 'Alle Projekte', en: 'All Projects' },
+  cta: { de: 'Schreib mir', en: 'Get in Touch' },
+  libraryKicker: { de: '3D-Ansicht', en: '3D View' },
+  libraryTitle: { de: 'Projekt-Archiv', en: 'Project Archive' },
   libraryBody: {
-    de: 'Fünf Projekte als Bücher in einer Voxel-Bibliothek. Zieh ein Buch heraus, um seine Seite zu öffnen — oder öffne die Konsole oben für den Live-Status des Servers.',
-    en: 'Five projects as books in a voxel library. Pull one out to open its page — or open the console above for the live server status.',
+    de: 'Jedes Projekt liegt hier als Buch im Regal. Zieh eines heraus für Details, Code-Snippets und Setup-Notizen, oder schau unten in die Liste.',
+    en: 'Every project sits on a shelf here as a book. Pull one out for details, code snippets, and setup notes, or use the list below.',
   },
-  maker: { de: 'Der Entwickler', en: 'The developer' },
+  maker: { de: 'Kurz zu mir', en: 'About me' },
   aboutTitle: {
-    de: 'Technik, die mich wirklich interessiert',
-    en: 'Technology that genuinely interests me',
+    de: 'Wer hinter dem Archiv steckt',
+    en: "Who's behind the archive",
   },
   aboutP1: {
-    de: 'Ich bin Mario Taurok, Softwareentwickler in Ausbildung an der HTL Wien West (Informationstechnologie, 3. von 5 Jahren). In meiner Freizeit setze ich am liebsten Dinge um, die mich begeistern: einen eigenen Minecraft-Server auf einem Ubuntu-Root-Server, ein selbst programmiertes Spiel in C# und meine Website.',
-    en: 'I am Mario Taurok, a software developer in training at HTL Wien West (Information Technology, year 3 of 5). In my free time I build the things that excite me: my own Minecraft server on an Ubuntu root box, a self-written game in C#, and my website.',
+    de: 'Ich bin Mario, 16, und gehe in die 3. Klasse IT an der HTL Wien West. Nachmittags sitze ich meistens an eigenen Projekten: meinem Ubuntu-Root-Server, einem eigenen C#-Spiel oder dieser Website.',
+    en: "I'm Mario, 16, in year 3 of the IT track at HTL Wien West. Most afternoons I'm tinkering with my own projects: my Ubuntu root server, a C# game I'm writing, or this site.",
   },
   aboutP2: {
-    de: 'Besonders viel Spaß macht mir das Entwickeln mit KI-Agenten — und gleichzeitig will ich die Grundlagen dahinter richtig verstehen. Aktuell suche ich einen Ferialjob bzw. ein Praktikum in der IT, um praktisch dazuzulernen.',
-    en: 'I especially enjoy building with AI agents — and at the same time I want to properly understand the fundamentals behind it. Right now I am looking for a summer job or internship in IT where I can learn by doing real work.',
+    de: 'Ich arbeite gerne mit KI-Agenten, um schneller voranzukommen, will aber immer selbst verstehen, was unter der Haube passiert. Aktuell suche ich einen Ferialjob oder ein Praktikum in der IT, um echte Praxisluft zu schnuppern.',
+    en: "I like working with AI agents to move faster, as long as I actually understand what's going on under the hood. Right now I'm looking for a summer job or internship in IT to get real-world experience.",
   },
   languagesTitle: { de: 'Sprachen', en: 'Languages' },
   seeking: { de: 'Was ich suche', en: 'What I am looking for' },
   seekingBody: {
-    de: 'Einen Ferialjob oder ein Praktikum in der IT, bei dem ich an echten Aufgaben mitarbeite und praktisch dazulerne — von Servern und Infrastruktur bis hin zu Anwendungsentwicklung.',
-    en: 'A summer job or internship in IT where I contribute to real tasks and learn by doing — from servers and infrastructure to application development.',
+    de: 'Einen Ferialjob oder ein Praktikum in der IT (egal ob Entwicklung, Linux/Server oder Infrastruktur), wo ich nicht nur zuschaue, sondern richtig mitanpacken kann.',
+    en: 'A summer job or internship in IT, whether dev, Linux/servers, or infrastructure, where I can actually ship things instead of just watching.',
   },
 };
 
@@ -319,7 +319,7 @@ export function App() {
         <ProjectGallery onOpenProject={openProject} onLocateInLibrary={handleLocateInLibrary} />
 
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <GothicDivider label={lang === 'de' ? 'Handwerk & Disziplin' : 'Craft & Discipline'} />
+          <GothicDivider label={lang === 'de' ? 'Womit ich arbeite' : 'What I work with'} />
         </div>
 
         {/* ===== ABOUT ===== */}
@@ -380,7 +380,7 @@ export function App() {
         </section>
 
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <GothicDivider label={lang === 'de' ? 'Kontakt' : 'Inquiries'} />
+          <GothicDivider label={lang === 'de' ? 'Kontakt' : 'Contact'} />
         </div>
 
         <ContactSection />
@@ -392,7 +392,7 @@ export function App() {
           <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             <span className="font-display text-base font-semibold text-ink">Mario Taurok</span>
             <span aria-hidden="true">·</span>
-            <span>© 2026 · Wien, Österreich</span>
+            <span>{t({ de: '© 2026 · Wien, Österreich', en: '© 2026 · Vienna, Austria' })}</span>
           </div>
 
           <div className="flex items-center gap-6">

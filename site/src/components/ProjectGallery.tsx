@@ -13,7 +13,6 @@ import {
 } from '../data/projects';
 import { useContent } from '../data/useContent';
 import { useI18n, type L10n } from '../i18n';
-import { CornerFiligree } from './GothicFrame';
 import { ProjectPlate } from './ProjectPlate';
 import { libraryAudio } from '../lib/soundEffects';
 
@@ -50,15 +49,16 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
       <div className="flex flex-col justify-between gap-6 border-b border-border-hair pb-8 lg:flex-row lg:items-end">
         <div className="max-w-xl">
           <p className="font-display text-base italic text-brass">
-            {t({ de: 'Illustrierter Katalog', en: 'Illustrated catalogue' })}
+            {t({ de: 'Übersicht', en: 'Overview' })}
           </p>
           <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
-            {t({ de: 'Ausgewählte Arbeiten', en: 'Selected works' })}
+            {t({ de: 'Was ich bisher gebaut habe', en: "What I've Built So Far" })}
           </h2>
           <p className="mt-2.5 text-[15px] leading-relaxed text-ink-muted">
-            {t({ de: 'Jeder Band oben im Regal ist hier verzeichnet. Öffne einen Eintrag, um', en: 'Every volume on the shelves above is indexed here. Open any entry to' })}
-            {t({ de: 'seine Monografie zu lesen, oder verorte ihn direkt in der isometrischen', en: 'read its monograph, or locate it directly inside the isometric' })}
-            {t({ de: 'Bibliothek.', en: 'library.' })}
+            {t({
+              de: 'Falls du nicht durch das 3D-Regal klicken willst: Hier sind alle Projekte mit Code-Auszügen und Setup-Details auf einen Blick.',
+              en: "If you'd rather skip the 3D shelves: here are all projects with code excerpts and setup notes in one place.",
+            })}
           </p>
         </div>
 
@@ -106,10 +106,10 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                   ? 'bg-accent/10 text-accent-hover'
                   : 'text-ink-muted hover:text-ink'
               }`}
-              title={t({ de: 'Rasteransicht', en: 'Grid view' })}
+              title={t({ de: 'Kartenansicht', en: 'Cards view' })}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              {t({ de: 'Raster', en: 'Grid' })}
+              {t({ de: 'Karten', en: 'Cards' })}
             </button>
             <button
               type="button"
@@ -120,10 +120,10 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                   ? 'bg-accent/10 text-accent-hover'
                   : 'text-ink-muted hover:text-ink'
               }`}
-              title={t({ de: 'Katalog-Listenansicht', en: 'Catalogue list view' })}
+              title={t({ de: 'Tabellenansicht', en: 'Table view' })}
             >
               <List className="h-3.5 w-3.5" />
-              Index
+              {t({ de: 'Tabelle', en: 'Table' })}
             </button>
           </div>
         </div>
@@ -139,115 +139,93 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
         </span>
       </div>
 
-      {/* GRID VIEW (Bento-inspired with featured span on All Works) */}
+      {/* ASYMMETRIC ARCHIVAL LEDGER VIEW */}
       {viewMode === 'grid' ? (
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 columns-1 gap-x-6 md:columns-2 lg:columns-3">
           {filtered.map((project, index) => {
-            const isHeroSpan =
-              selectedCategory === 'all' && index === 0;
+            const isFeatured = index === 0;
+            const aspectClass =
+              index % 3 === 0
+                ? 'aspect-[5/4]'
+                : index % 3 === 1
+                  ? 'aspect-[4/5]'
+                  : 'aspect-[16/10]';
+            const staggerClass = index % 2 === 1 ? 'md:mt-8' : '';
 
             return (
               <article
                 key={project.id}
-                className={`group relative flex flex-col border border-border-ornate/80 bg-surface transition-colors duration-200 hover:border-brass ${
-                  isHeroSpan ? 'md:col-span-2 lg:col-span-2 lg:grid lg:grid-cols-12' : ''
-                }`}
+                className={`group mb-8 break-inside-avoid ${staggerClass}`}
               >
-                {/* Delicate brass corner filigree appearing crisp on every frame */}
-                <CornerFiligree
-                  size="sm"
-                  className="absolute -top-[1px] -left-[1px] z-20 opacity-65 transition-opacity group-hover:opacity-100"
-                />
-                <CornerFiligree
-                  size="sm"
-                  className="absolute -top-[1px] -right-[1px] z-20 scale-x-[-1] opacity-65 transition-opacity group-hover:opacity-100"
-                />
-                <CornerFiligree
-                  size="sm"
-                  className="absolute -bottom-[1px] -left-[1px] z-20 scale-y-[-1] opacity-65 transition-opacity group-hover:opacity-100"
-                />
-                <CornerFiligree
-                  size="sm"
-                  className="absolute -bottom-[1px] -right-[1px] z-20 scale-[-1] opacity-65 transition-opacity group-hover:opacity-100"
-                />
-
-                {/* Visual Plate Container */}
+                {/* Dark iron specimen frame around the bright screenshot */}
                 <button
                   type="button"
                   onClick={() => handleOpen(project)}
-                  className={`relative block overflow-hidden border-b border-border-hair bg-surface-inset text-left focus-visible:z-30 ${
-                    isHeroSpan
-                      ? 'aspect-[4/3] lg:col-span-7 lg:aspect-auto lg:h-full lg:border-r lg:border-b-0'
-                      : 'aspect-[4/3] w-full'
-                  }`}
-                  aria-label={`${project.title} — ${t({ de: 'Projektbuch öffnen', en: 'open project book' })}`}
+                  className="relative block w-full overflow-hidden border border-[rgba(180,186,196,0.2)] bg-surface-inset p-1.5 text-left focus-visible:z-30"
+                  aria-label={`${project.title} · ${t({ de: 'Projektbuch öffnen', en: 'open project book' })}`}
                 >
-                  <ProjectPlate
-                    project={project}
-                    imageClassName="transition-transform duration-500 ease-out group-hover:scale-[1.035]"
-                  />
+                  <div className={`relative w-full overflow-hidden ${aspectClass}`}>
+                    <ProjectPlate
+                      project={project}
+                      imageClassName="transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 shadow-[inset_0_0_28px_rgba(11,12,14,0.75)]"
+                    />
+                  </div>
                 </button>
 
-                {/* Editorial Body */}
-                <div
-                  className={`flex flex-1 flex-col justify-between p-5 sm:p-6 ${
-                    isHeroSpan ? 'lg:col-span-5 lg:p-7' : ''
-                  }`}
-                >
-                  <div>
-                    {/* Quiet unboxed 1-line metadata with typographic separators */}
-                    <div className="flex items-center gap-2 text-xs text-ink-muted">
-                      <span
-                        className="inline-block h-2.5 w-1.5 border border-brass/50 shrink-0"
-                        style={{ backgroundColor: project.book.coverColor }}
-                        aria-hidden="true"
-                      />
-                      <span className="font-mono tabular-nums text-brass">
-                        {project.volume}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{t(CATEGORY_LABELS[project.category])}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
-                        {project.year}
-                      </span>
-                    </div>
-
-                    <h3
-                      className={`mt-2.5 font-display font-semibold tracking-tight text-ink transition-colors group-hover:text-brass-bright ${
-                        isHeroSpan ? 'text-3xl sm:text-4xl' : 'text-2xl'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleOpen(project)}
-                        className="text-left focus-visible:outline-none"
-                      >
-                        {project.title}
-                      </button>
-                    </h3>
-
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                      {project.summary}
-                    </p>
-
-                    {isHeroSpan && (
-                      <div className="mt-5 grid grid-cols-3 gap-3 border-y border-border-hair py-3.5">
-                        {project.metrics.map((m) => (
-                          <div key={m.label}>
-                            <p className="font-mono text-base font-medium tabular-nums text-brass">
-                              {m.value}
-                            </p>
-                            <p className="mt-0.5 text-[11px] leading-snug text-ink-faint">
-                              {m.label}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                <div className="mt-4 px-0.5">
+                  <div className="flex items-center gap-2 text-xs text-ink-muted">
+                    <span
+                      className="inline-block h-2.5 w-1.5 border border-brass/50 shrink-0"
+                      style={{ backgroundColor: project.book.coverColor }}
+                      aria-hidden="true"
+                    />
+                    <span className="font-mono tabular-nums text-brass">
+                      {project.volume}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{t(CATEGORY_LABELS[project.category])}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">{project.year}</span>
                   </div>
 
-                  <div className="mt-5 border-t border-border-hair pt-4">
+                  <h3
+                    className={`mt-2.5 font-display font-semibold tracking-tight text-ink transition-colors group-hover:text-brass-bright ${
+                      isFeatured ? 'text-3xl sm:text-4xl' : 'text-2xl'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleOpen(project)}
+                      className="text-left focus-visible:outline-none"
+                    >
+                      {project.title}
+                    </button>
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                    {project.summary}
+                  </p>
+
+                  {isFeatured && (
+                    <div className="mt-5 grid grid-cols-3 gap-3 py-1">
+                      {project.metrics.map((m) => (
+                        <div key={m.label}>
+                          <p className="font-mono text-base font-medium tabular-nums text-brass">
+                            {m.value}
+                          </p>
+                          <p className="mt-0.5 text-[11px] leading-snug text-ink-faint">
+                            {m.label}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-4">
                     <p className="truncate text-xs text-ink-faint">
                       {project.stack.slice(0, 4).join(' · ')}
                     </p>
@@ -280,7 +258,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
         <div className="mt-8 border border-border-ornate bg-surface">
           <div className="hidden grid-cols-12 gap-4 border-b border-border-hair px-6 py-3 text-xs text-ink-faint lg:grid">
             <span className="col-span-1">{t({ de: 'Band', en: 'Vol.' })}</span>
-            <span className="col-span-4">{t({ de: 'Titel &amp; Auftraggeber', en: 'Title & Client' })}</span>
+            <span className="col-span-4">{t({ de: 'Titel & Auftraggeber', en: 'Title & Client' })}</span>
             <span className="col-span-2">{t({ de: 'Disziplin', en: 'Discipline' })}</span>
             <span className="col-span-2">{t({ de: 'Regalort', en: 'Shelf location' })}</span>
             <span className="col-span-1 text-right">{t({ de: 'Jahr', en: 'Year' })}</span>
@@ -332,14 +310,14 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                     onClick={() => onLocateInLibrary(project)}
                     className="text-xs text-ink-muted transition-colors hover:text-brass whitespace-nowrap shrink-0"
                   >
-                    Locate
+                    {t({ de: 'Regal', en: 'Shelf' })}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpen(project)}
                     className="inline-flex items-center gap-1 text-xs font-medium text-brass hover:text-brass-bright whitespace-nowrap shrink-0"
                   >
-                    Open
+                    {t({ de: 'Lesen', en: 'Read' })}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 </div>

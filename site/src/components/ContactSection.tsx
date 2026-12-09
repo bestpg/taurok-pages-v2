@@ -22,10 +22,10 @@ const LinkedinIcon: React.FC = () => (
 
 const COPY = {
   kicker: { de: 'Kontakt', en: 'Contact' },
-  title: { de: 'Lass uns reden', en: "Let's talk" },
+  title: { de: 'Schreib mir', en: 'Drop me a message' },
   lead: {
-    de: 'Du suchst einen motivierten Ferialpraktikanten, oder ein Praktikum ist ausgeschrieben? Schreib mir gern — ich freue mich über jede Rückmeldung.',
-    en: 'Looking for a motivated intern, or is an internship open? Feel free to write — I am glad about any reply.',
+    de: 'Du hast einen Platz für ein Ferialpraktikum frei oder willst etwas zu einem Projekt wissen? Meld dich gerne direkt per Mail.',
+    en: 'Got an open spot for a summer internship or a question about one of my projects? Shoot me an email.',
   },
   email: { de: 'E-Mail schreiben', en: 'Send email' },
   linkedin: { de: 'LinkedIn', en: 'LinkedIn' },

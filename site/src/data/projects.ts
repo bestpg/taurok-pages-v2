@@ -154,24 +154,24 @@ find /tmp -name 'world-*.tgz' -mtime +7 -delete`,
     },
     title: { de: 'Minecraft-Server', en: 'Minecraft Server' },
     subtitle: {
-      de: 'Better MC BMC5 — selbst gehostet auf Oracle Cloud (ARM)',
-      en: 'Better MC BMC5 — self-hosted on Oracle Cloud (ARM)',
+      de: 'Better MC BMC5, selbst aufgesetzt auf Ubuntu ARM64',
+      en: 'Better MC BMC5, built from scratch on Ubuntu ARM64',
     },
     client: { de: 'Eigenprojekt · privat', en: 'Own project · private' },
     role: { de: 'Setup & Betrieb', en: 'Setup & operations' },
     duration: { de: 'Laufend', en: 'Ongoing' },
     summary: {
-      de: 'Ein eigenhändig aufgesetzter, gemoddeter Minecraft-Server auf einem kostenlosen Ubuntu-Root-Box — mit systemd-Autostart, täglichem Backup und doppelter Firewall.',
-      en: 'A hand-built, modded Minecraft server on a free Ubuntu root box — with systemd autostart, daily backups and a double firewall.',
+      de: 'Ein gemoddeter Minecraft-Server für Freunde auf einer kostenlosen Oracle-ARM-VM. Kein fertiges Web-Panel: komplett über SSH, systemd und eigene Backup-Skripte gebaut.',
+      en: 'A modded Minecraft server for friends running on a free Oracle ARM VM. No turnkey web panel: configured entirely over SSH with systemd and custom backup scripts.',
     },
     narrative: [
       {
-        de: 'Ein vollständig selbst gehosteter Minecraft-Server für eine Gruppe von Freunden, von Grund auf aufgesetzt — ohne fertiges Hosting-Panel. Ziel war es, einen modifizierten Server stabil und kostenlos zu betreiben und dabei die gesamte Infrastruktur selbst zu verstehen.',
-        en: 'A fully self-hosted Minecraft server for a group of friends, built from scratch without a turnkey hosting panel. The goal: run a modded server reliably and for free while understanding the whole infrastructure myself.',
+        de: 'Fertige Hoster nehmen einem alles ab, und genau das wollte ich nicht. Also habe ich den Server komplett nackt auf Ubuntu ARM64 aufgesetzt, inklusive DuckDNS und zweistufiger Firewall (Oracle Security List + iptables).',
+        en: 'Managed hosts do everything for you, which was the exact opposite of what I wanted. I set the box up bare on Ubuntu ARM64, wiring DuckDNS and a double firewall (Oracle Security List + iptables) myself.',
       },
       {
-        de: 'Als Basis dient eine Always-Free-Instanz von Oracle Cloud auf ARM (Ampere A1). Der Server läuft als systemd-Dienst, startet nach jedem Reboot automatisch neu und erholt sich selbstständig von einem Absturz. Ein zeitgesteuertes Backup-Skript sichert die Welt täglich in den Object Storage.',
-        en: 'The base is an Oracle Cloud Always-Free instance on ARM (Ampere A1). The server runs as a systemd service, restarts after every reboot, and recovers on its own after a crash. A scheduled backup script copies the world to Object Storage every day.',
+        de: 'Nach einigen Crashes durch inkompatible ARM-Mods läuft das Setup jetzt stabil über systemd, inklusive täglichem Cron-Backup in den Object Storage.',
+        en: 'After hunting down a few mod crashes specific to ARM, it now runs reliably under systemd with daily cron backups to Object Storage.',
       },
     ],
     architectureNotes: [
@@ -184,8 +184,8 @@ find /tmp -name 'world-*.tgz' -mtime +7 -delete`,
         en: 'A double firewall set up properly: Oracle Security List plus persistent iptables rules.',
       },
       {
-        de: 'Crash-Troubleshooting auf einer experimentellen ARM-Plattform — inkompatible Mods gezielt anhand der Server-Logs identifiziert und entfernt.',
-        en: 'Crash troubleshooting on an experimental ARM platform — incompatible mods identified from the server logs and removed.',
+        de: 'Crash-Troubleshooting auf einer experimentellen ARM-Plattform: inkompatible Mods gezielt anhand der Server-Logs identifiziert und entfernt.',
+        en: 'Crash troubleshooting on an experimental ARM platform: incompatible mods identified from the server logs and removed.',
       },
     ],
   },
@@ -235,24 +235,24 @@ find /tmp -name 'world-*.tgz' -mtime +7 -delete`,
     },
     title: { de: 'Portfolio v1', en: 'Portfolio v1' },
     subtitle: {
-      de: 'taurok.com — reine HTML/CSS-Seite auf eigener Domain',
-      en: 'taurok.com — a pure HTML/CSS site on an own domain',
+      de: 'taurok.com, meine erste eigene Seite (nur HTML & CSS)',
+      en: 'taurok.com, my first live site (just HTML & CSS)',
     },
     client: { de: 'Eigenprojekt', en: 'Own project' },
     role: { de: 'Design & Umsetzung', en: 'Design & build' },
     duration: { de: 'Mehrere Wochen', en: 'Several weeks' },
     summary: {
-      de: 'Meine erste eigene Portfolio-Website unter einer selbst registrierten Domain — reines HTML und CSS, gemeinsam mit dem KI-Agenten Claude umgesetzt und live veröffentlicht.',
-      en: 'My first own portfolio site under a self-registered domain — pure HTML and CSS, built together with the AI agent Claude and published live.',
+      de: 'Mein erster Versuch mit eigener Domain: reines HTML und CSS ohne Framework, zusammen mit Claude gebaut und über Cloudflare online gestellt.',
+      en: 'My first shot at owning a domain: plain HTML and CSS with zero frameworks, built together with Claude and put online through Cloudflare.',
     },
     narrative: [
       {
-        de: 'taurok.com ist meine eigene Portfolio-Website unter einer selbst registrierten Domain. Gebaut habe ich sie gemeinsam mit dem KI-Agenten Claude: Ich gebe Idee und Design vor und setze sie Schritt für Schritt mit der KI um.',
-        en: 'taurok.com is my own portfolio site under a self-registered domain. I built it together with the AI agent Claude: I set the idea and design direction, then implemented it step by step with the AI.',
+        de: 'Bevor ich auf React und 3D umgestiegen bin, wollte ich erst einmal eine ganz normale Seite komplett selbst ins Netz bringen. Layout und Farben habe ich vorgegeben und zusammen mit Claude in sauberes HTML/CSS gegossen.',
+        en: 'Before jumping into React and 3D, I wanted to ship a simple, straightforward site from scratch. I defined the layout and styling and worked with Claude to turn it into clean HTML/CSS.',
       },
       {
-        de: 'Für mich war das ein wichtiger Schritt, weil ich zum ersten Mal eine eigene Website komplett selbst online gebracht habe — inklusive Domain, Hosting und Cloudflare-Konfiguration.',
-        en: 'For me this was an important step, because it was the first time I brought a site of my own fully online myself — including domain, hosting and Cloudflare configuration.',
+        de: 'Dabei habe ich zum ersten Mal DNS, Domain-Setup und Cloudflare selbst eingerichtet, statt alles lokal liegen zu lassen.',
+        en: 'It was my first time wiring up DNS, domain registration, and Cloudflare myself instead of leaving projects on localhost.',
       },
     ],
     architectureNotes: [
@@ -314,24 +314,24 @@ export const l = (v: L10n, lang: 'de' | 'en') => v[lang];`,
     },
     title: { de: 'Portfolio v2', en: 'Portfolio v2' },
     subtitle: {
-      de: 'Dieses Archiv — eine interaktive Voxel-Bibliothek',
-      en: 'This archive — an interactive voxel library',
+      de: 'Diese Seite: 3D-Bibliothek mit React, TypeScript & Three.js',
+      en: 'This site: 3D library built with React, TypeScript & Three.js',
     },
     client: { de: 'Eigenprojekt', en: 'Own project' },
     role: { de: 'Konzept & Entwicklung', en: 'Concept & development' },
     duration: { de: '2026', en: '2026' },
     summary: {
-      de: 'Die zweite Ausbaustufe meines Portfolios: eine dreidimensionale Bibliothek, in der jedes Buch ein Projekt öffnet, zweisprachig umschaltbar und live über Cloudflare ausgeliefert.',
-      en: 'The second iteration of my portfolio: a three-dimensional library where every book opens a project, switchable between two languages and served live via Cloudflare.',
+      de: 'Die zweite Version meiner Website: Statt einer normalen Karten-Seite gibt es eine interaktive 3D-Bibliothek inklusive Live-Konsole zu meinem Server.',
+      en: 'Version two of my site: instead of a standard card layout, I built an interactive 3D library hooked up to a live console for my Minecraft server.',
     },
     narrative: [
       {
-        de: 'Dieses Portfolio ist der Nachfolger von taurok.com. Statt einer flachen Seite gibt es jetzt eine interaktive Voxel-Bibliothek: Jedes Projekt liegt als Buch auf einem Regal und lässt sich herausziehen und aufschlagen.',
-        en: 'This portfolio is the successor to taurok.com. Instead of a flat page, there is now an interactive voxel library: every project sits as a book on a shelf and can be pulled out and opened.',
+        de: 'Eine normale Portfolio-Seite war mir nach v1 zu langweilig. Also habe ich meine Projekte als Bücher in einen isometrischen Three.js-Raum gepackt und oben direkt die Konsole meines Servers integriert.',
+        en: 'A standard portfolio felt too static after v1, so I turned my projects into books inside an isometric Three.js room and wired my live server console straight into the header.',
       },
       {
-        de: 'Technisch setzt es auf React mit TypeScript, Three.js für die 3D-Szene und Tailwind v4 für die Gestaltung. Die Sprachumschaltung läuft komplett im Browser, ohne Backend.',
-        en: 'Technically it is built on React with TypeScript, Three.js for the 3D scene and Tailwind v4 for styling. Language switching runs entirely in the browser, without a backend.',
+        de: 'Unter der Haube laufen React, TypeScript und Tailwind v4; die DE/EN-Umschaltung passiert komplett im Browser.',
+        en: 'Under the hood it runs React, TypeScript, and Tailwind v4, with client-side DE/EN switching.',
       },
     ],
     architectureNotes: [
@@ -392,24 +392,24 @@ export const l = (v: L10n, lang: 'de' | 'en') => v[lang];`,
     },
     title: { de: 'Cloudflight Coding Contest', en: 'Cloudflight Coding Contest' },
     subtitle: {
-      de: '2025 & 2026 — Algorithmen im Team unter Zeitdruck',
-      en: '2025 & 2026 — algorithms in a team under time pressure',
+      de: '2025 & 2026: Algorithmen-Stress im Team',
+      en: '2025 & 2026: Timed algorithm sprints in a team',
     },
     client: { de: 'Wettbewerb · Team', en: 'Contest · team' },
     role: { de: 'Teilnehmer', en: 'Participant' },
     duration: { de: 'Zwei Durchgänge', en: 'Two editions' },
     summary: {
-      de: 'Teilnahme am Cloudflight Coding Contest in den Jahren 2025 und 2026 — knifflige Aufgaben zu Algorithmen und Problemlösung, im Team und unter Zeitdruck gelöst.',
-      en: 'Took part in the Cloudflight Coding Contest in 2025 and 2026 — tricky algorithm and problem-solving tasks, solved in a team under time pressure.',
+      de: '2025 und 2026 habe ich im Team beim Cloudflight Coding Contest mitgemacht: mehrere Stunden am Stück Algorithmen-Rätsel in C# knacken, bevor die Zeit abläuft.',
+      en: 'Competed in the Cloudflight Coding Contest in both 2025 and 2026, spending hours cracking multi-level algorithm problems in C# before the clock runs out.',
     },
     narrative: [
       {
-        de: 'Der Cloudflight Coding Contest stellt in kurzer Zeit eine Reihe anspruchsvoller Programmieraufgaben. Ich habe 2025 und 2026 im Team teilgenommen und dabei vor allem geübt, unter Zeitdruck sauber zu denken und gemeinsam Lösungen zu finden.',
-        en: 'The Cloudflight Coding Contest poses a series of demanding programming tasks within a short time. I took part in 2025 and 2026 as part of a team, mostly practising how to think clearly under time pressure and find solutions together.',
+        de: 'Beim CCC bekommt man ein Problem, das von Level zu Level fieser wird. Wir haben im Team die Aufgaben aufgeteilt und unsere Lösungen in C# runtergeschrieben.',
+        en: 'CCC throws a problem at you that gets nastier with every level. As a team we split the sub-problems and wrote our solutions in C#.',
       },
       {
-        de: 'Im Mittelpunkt standen Algorithmen und systematische Problemlösung — genau die Grundlagen, die mir auch bei meinen eigenen Projekten helfen.',
-        en: 'The focus was on algorithms and systematic problem solving — exactly the foundations that also help me in my own projects.',
+        de: 'Man lernt dabei ziemlich schnell, wie man unter Zeitdruck ruhig bleibt, saubere Datenstrukturen wählt und nicht an blöden Off-by-one-Fehlern hängen bleibt.',
+        en: 'You learn fast how to stay calm under a countdown, pick decent data structures, and avoid wasting 20 minutes on an off-by-one bug.',
       },
     ],
     architectureNotes: [
@@ -475,24 +475,24 @@ export const l = (v: L10n, lang: 'de' | 'en') => v[lang];`,
     },
     title: { de: 'mc-pylon', en: 'mc-pylon' },
     subtitle: {
-      de: 'GraphQL-API zum Minecraft-Server über Cloudflare',
-      en: 'GraphQL API to the Minecraft server via Cloudflare',
+      de: 'GraphQL-API für meinen Minecraft-Server über Cloudflare',
+      en: 'GraphQL API for my Minecraft server via Cloudflare',
     },
     client: { de: 'Eigenprojekt', en: 'Own project' },
     role: { de: 'Architektur & Implementierung', en: 'Architecture & implementation' },
     duration: { de: 'Laufend', en: 'Ongoing' },
     summary: {
-      de: 'Eine kleine, abgesicherte GraphQL-API, die Live-Status und Befehle des Minecraft-Servers über einen Cloudflare Worker bereitstellt — ohne den RCON-Port je öffentlich zu machen.',
-      en: 'A small, secured GraphQL API that exposes live status and commands of the Minecraft server through a Cloudflare Worker — without ever exposing the RCON port publicly.',
+      de: 'Die Brücke zwischen dieser Website und meinem Server: Ein Cloudflare Worker spricht per RCON über einen Tunnel mit Minecraft, komplett ohne offenen Port.',
+      en: 'The bridge between this site and my server: a Cloudflare Worker talks RCON to Minecraft over a private tunnel, with zero open ports required.',
     },
     narrative: [
       {
-        de: 'mc-pylon verbindet die Portfolio-Website mit dem Minecraft-Server. Ein Cloudflare Worker stellt eine GraphQL-API bereit, die auf der Website den Live-Status anzeigt und — mit Token — Befehle wie say oder kick ausführen kann.',
-        en: 'mc-pylon connects the portfolio site with the Minecraft server. A Cloudflare Worker provides a GraphQL API that shows the live status on the site and, with a token, can run commands like say or kick.',
+        de: 'Ich wollte den Live-Status meines Servers direkt auf der Website haben, aber sicher nicht den RCON-Port ins offene Netz stellen. Also habe ich mit Pylon auf Cloudflare Workers eine kleine GraphQL-API gebaut.',
+        en: 'I wanted live server status on my site without exposing the RCON port to the open internet. So I built a small GraphQL API using Pylon on Cloudflare Workers.',
       },
       {
-        de: 'Sicherheit stand im Vordergrund: Der RCON-Port bleibt hinter einem Cloudflare Tunnel verborgen, alle Befehle verlangen ein Bearer-Token, und Geheimnisse liegen ausschließlich in Wrangler- bzw. GitHub-Secrets.',
-        en: 'Security came first: the RCON port stays hidden behind a Cloudflare Tunnel, every command requires a Bearer token, and secrets live only in Wrangler or GitHub secrets.',
+        de: 'Der Worker geht über einen Cloudflare Tunnel rein, liest Status/Spieler aus und lässt mit meinem Bearer-Token sogar Admin-Befehle wie say oder kick zu.',
+        en: 'It reaches the box over a Cloudflare Tunnel, fetches player counts, and lets me run admin commands like say or kick with a Bearer token.',
       },
     ],
     architectureNotes: [
@@ -556,10 +556,10 @@ export function getProjects(lang: Lang): ProjectTome[] {
 export const PROJECT_VISUALS: ProjectTome[] = getProjects('de');
 
 export const STUDIO_METRICS: Array<{ value: string; label: L10n }> = [
-  { value: 'HTL', label: { de: 'Wien West · Informationstechnologie', en: 'Vienna West · Information Technology' } },
-  { value: '5', label: { de: 'Projekte in diesem Archiv', en: 'projects in this archive' } },
+  { value: 'HTL', label: { de: 'Wien West · 3. Klasse IT', en: 'Vienna West · Year 3 IT' } },
+  { value: '5', label: { de: 'Fertige Projekte im Archiv', en: 'Finished builds in archive' } },
   { value: '2×', label: { de: 'Cloudflight Coding Contest', en: 'Cloudflight Coding Contest' } },
-  { value: '24/7', label: { de: 'Eigener Root-Server', en: 'own root server' } },
+  { value: '24/7', label: { de: 'Eigener Ubuntu-Server', en: 'Self-hosted Ubuntu box' } },
 ];
 
 export const DISCIPLINES: Array<{
@@ -572,8 +572,8 @@ export const DISCIPLINES: Array<{
     index: '01.',
     title: { de: 'Softwareentwicklung', en: 'Software development' },
     description: {
-      de: 'Objektorientiertes Programmieren mit C# und .NET, Desktop-Anwendungen mit WPF und saubere Problemlösung mit Algorithmen — von der Idee bis zum laufenden Programm.',
-      en: 'Object-oriented programming with C# and .NET, desktop apps with WPF, and clean problem solving with algorithms — from the idea to a running program.',
+      de: 'C# und .NET, Desktop-Apps mit WPF und alles rund um Algorithmen, von der ersten Skizze bis zum fertigen Programm.',
+      en: 'C# and .NET, desktop apps with WPF, and algorithm problem solving, from rough idea to working binary.',
     },
     tools: ['C#', '.NET', 'OOP', 'WPF', 'Algorithmen'],
   },
@@ -581,8 +581,8 @@ export const DISCIPLINES: Array<{
     index: '02.',
     title: { de: 'Web & Design', en: 'Web & design' },
     description: {
-      de: 'Websites von Hand mit HTML und CSS, moderne Frontends mit React und TypeScript und KI-gestützte Entwicklung — mit Blick für Layout, Typografie und Details.',
-      en: 'Websites by hand with HTML and CSS, modern frontends with React and TypeScript, and AI-assisted development — with an eye for layout, typography and detail.',
+      de: 'Sauberes HTML/CSS von Hand, Frontends mit React und TypeScript sowie 3D-Experimente mit Three.js.',
+      en: 'Hand-written HTML/CSS, frontends with React and TypeScript, and 3D experiments with Three.js.',
     },
     tools: ['HTML', 'CSS', 'React', 'TypeScript', 'Tailwind', 'KI-gestützt'],
   },
@@ -590,8 +590,8 @@ export const DISCIPLINES: Array<{
     index: '03.',
     title: { de: 'Server & Infrastruktur', en: 'Server & infrastructure' },
     description: {
-      de: 'Eigene Linux-Server unter Ubuntu, Dienste über systemd, Oracle Cloud, DNS und Firewall sowie Versionierung mit Git — bis hin zu automatischen Backups.',
-      en: 'Own Linux servers on Ubuntu, services via systemd, Oracle Cloud, DNS and firewalls, plus version control with Git — up to automatic backups.',
+      de: 'Eigene Linux-Server unter Ubuntu, systemd, Oracle Cloud, DNS, iptables und automatische Cron-Backups.',
+      en: 'Self-hosted Ubuntu boxes, systemd, Oracle Cloud, DNS, iptables, and automated cron backups.',
     },
     tools: ['Ubuntu', 'systemd', 'Oracle Cloud', 'Git', 'DNS', 'Firewall'],
   },

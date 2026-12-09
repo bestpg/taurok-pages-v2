@@ -866,7 +866,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       <div className="pointer-events-none absolute top-4 left-4 z-10 hidden sm:block">
         <div className="border border-border-ornate/80 bg-surface/95 px-3 py-1.5 text-xs text-ink-muted">
           <span className="font-display text-sm italic text-brass">
-            {pickingId ? t({ de: 'Band wird geöffnet …', en: 'Opening volume…' }) : t({ de: 'Klicke auf ein goldbeschlagenes Buch', en: 'Click any gold-clasped book' })}
+            {pickingId ? t({ de: 'Band wird geöffnet …', en: 'Opening volume…' }) : t({ de: 'Klick auf ein Buch', en: 'Click any book' })}
           </span>
           <span className="mx-2 text-border-ornate" aria-hidden="true">
             ·
@@ -935,7 +935,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
                 {t({ de: 'Regalkatalog', en: 'Shelf catalogue' })}
               </span>
               <span className="text-xs text-ink-muted">
-                {t({ de: 'Ein Band wählen, um ihn aus dem Regal zu ziehen', en: 'Select a volume to pull it from its shelf' })}
+                {t({ de: 'Band direkt auswählen', en: 'Jump to a volume' })}
               </span>
             </div>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -1033,12 +1033,12 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               {lightingMood === 'candlelit' ? (
                 <>
                   <Flame className="h-3.5 w-3.5 text-brass" />
-                  {t({ de: 'Kerzenlicht', en: 'Candlelit' })}
+                  {t({ de: 'Kerze', en: 'Candle' })}
                 </>
               ) : (
                 <>
                   <Moon className="h-3.5 w-3.5 text-brass" />
-                  {t({ de: 'Mondlicht', en: 'Moonlit' })}
+                  {t({ de: 'Mond', en: 'Moon' })}
                 </>
               )}
             </button>
@@ -1074,7 +1074,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
               {theme === 'dark' ? (
                 <>
                   <Sun className="h-3.5 w-3.5 text-brass" />
-                  Vellum
+                  {t({ de: 'Hell', en: 'Light' })}
                 </>
               ) : (
                 <>
