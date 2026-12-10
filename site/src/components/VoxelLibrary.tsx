@@ -421,7 +421,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     moonTarget.position.set(1.6, 0.25, 2.4);
     scene.add(moonTarget);
 
-    const moonBeam = new THREE.SpotLight('#82a8d4', 0, 70, 0.34, 0.6, 2);
+    const moonBeam = new THREE.SpotLight('#82a8d4', 0, 70, 0.34, 0.9, 2);
     moonBeam.position.set(0.6, 11.2, -10.5);
     moonBeam.target = moonTarget;
     moonBeam.castShadow = !isSoftwareGl;
@@ -434,6 +434,25 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     scene.add(moonBeam);
 
     // Faint angled light-shaft cue (additive, never blocks clicks).
+    // A vertical alpha gradient feathers both ends so the cone has no hard rims.
+    const beamFadeCanvas = document.createElement('canvas');
+    beamFadeCanvas.width = 8;
+    beamFadeCanvas.height = 128;
+    const beamFadeCtx = beamFadeCanvas.getContext('2d');
+    if (beamFadeCtx) {
+      const beamFadeGradient = beamFadeCtx.createLinearGradient(0, 0, 0, 128);
+      beamFadeGradient.addColorStop(0.0, '#000000');
+      beamFadeGradient.addColorStop(0.2, '#ffffff');
+      beamFadeGradient.addColorStop(0.55, '#ffffff');
+      beamFadeGradient.addColorStop(0.82, '#b4b4b4');
+      beamFadeGradient.addColorStop(1.0, '#000000');
+      beamFadeCtx.fillStyle = beamFadeGradient;
+      beamFadeCtx.fillRect(0, 0, 8, 128);
+    }
+    const beamFadeTex = new THREE.CanvasTexture(beamFadeCanvas);
+    beamFadeTex.colorSpace = THREE.NoColorSpace;
+    beamFadeTex.needsUpdate = true;
+
     const beamStart = new THREE.Vector3(0.6, 11.2, -10.5);
     const beamEnd = new THREE.Vector3(1.6, 0.25, 2.4);
     const beamDelta = new THREE.Vector3().subVectors(beamEnd, beamStart);
@@ -441,6 +460,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     const beamGeo = new THREE.ConeGeometry(2.6, beamLength, 28, 1, true);
     const beamMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color('#8fb6e6'),
+      alphaMap: beamFadeTex,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
@@ -753,11 +773,11 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       // Focused moonbeam spotlight + faint shaft cue (Moon mode only).
       moonBeam.intensity = THREE.MathUtils.damp(
         moonBeam.intensity,
-        isCandle ? 0 : 180,
+        isCandle ? 0 : 153,
         4,
         dt,
       );
-      beamMat.opacity = THREE.MathUtils.damp(beamMat.opacity, isCandle ? 0 : 0.035, 4, dt);
+      beamMat.opacity = THREE.MathUtils.damp(beamMat.opacity, isCandle ? 0 : 0.026, 4, dt);
       beamShaft.visible = beamMat.opacity > 0.005;
 
       // Window stained-glass rim: cool moonlit highlight vs faint warm inner glow.
@@ -943,6 +963,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       }
       beamGeo.dispose();
       beamMat.dispose();
+      beamFadeTex.dispose();
       envTarget.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {
