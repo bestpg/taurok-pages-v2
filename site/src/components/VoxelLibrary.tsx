@@ -302,10 +302,15 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    // Theme bases: obsidian (dark) vs weathered aged-iron slate (light). Both dark.
     const darkBg = new THREE.Color('#0b0c0e');
-    const lightBg = new THREE.Color('#121417');
+    const lightBg = new THREE.Color('#16191e');
+    // Mood-driven fog tints (exact per lighting mode).
+    const candleFog = new THREE.Color('#120e0b');
+    const moonFog = new THREE.Color('#0c1016');
+    const _bgTint = new THREE.Color();
     scene.background = (themeRef.current === 'dark' ? darkBg : lightBg).clone();
-    scene.fog = new THREE.FogExp2(0x0b0c0e, 0.012);
+    scene.fog = new THREE.FogExp2(candleFog.getHex(), 0.012);
 
     // Procedural RoomEnvironment for rich brushed antique brass reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -384,18 +389,18 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     shelfFill.position.set(12, 8, 22);
     scene.add(shelfFill);
 
-    // Dim tallow candle near the hearth.
-    const hearthLight = new THREE.PointLight('#c88a4b', 4.5, 6.5, 2);
+    // Warm tallow candles — boosted amber in Candle mode, near-off in Moon mode.
+    const hearthLight = new THREE.PointLight('#d8893a', 4.5, 7.5, 2);
     hearthLight.position.set(-8.1, 2.3, 1.05);
     scene.add(hearthLight);
 
-    // Dim tallow candle on the reading desk.
-    const deskLight = new THREE.PointLight('#c88a4b', 3.4, 5.0, 2);
+    // Tallow candle on the reading desk.
+    const deskLight = new THREE.PointLight('#d8893a', 3.4, 6.0, 2);
     deskLight.position.set(3.8, 5.2, 0.2);
     scene.add(deskLight);
 
-    // Faint cold glow through the stained-glass window.
-    const windowLight = new THREE.PointLight('#5a8276', 1.0, 6.0, 2);
+    // Faint cold glow through the stained-glass window (recolored per mood below).
+    const windowLight = new THREE.PointLight('#6b5a3f', 1.0, 6.0, 2);
     windowLight.position.set(0.6, 7.2, -9.2);
     scene.add(windowLight);
 
@@ -405,9 +410,52 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     scene.add(arcaneLight);
 
     // A second dim tallow sconce by the shelves.
-    const shelfLight = new THREE.PointLight('#c88a4b', 1.4, 4.0, 2);
+    const shelfLight = new THREE.PointLight('#d8893a', 1.4, 4.5, 2);
     shelfLight.position.set(-1.95, 8.2, -9.8);
     scene.add(shelfLight);
+
+    // =========================================================================
+    // MOONBEAM — focused cool spotlight pouring in through the window
+    // =========================================================================
+    const moonTarget = new THREE.Object3D();
+    moonTarget.position.set(1.6, 0.25, 2.4);
+    scene.add(moonTarget);
+
+    const moonBeam = new THREE.SpotLight('#82a8d4', 0, 70, 0.34, 0.6, 2);
+    moonBeam.position.set(0.6, 11.2, -10.5);
+    moonBeam.target = moonTarget;
+    moonBeam.castShadow = !isSoftwareGl;
+    moonBeam.shadow.mapSize.set(2048, 2048);
+    moonBeam.shadow.camera.near = 1;
+    moonBeam.shadow.camera.far = 60;
+    moonBeam.shadow.focus = 1;
+    moonBeam.shadow.bias = -0.0009;
+    moonBeam.shadow.normalBias = 0.04;
+    scene.add(moonBeam);
+
+    // Faint angled light-shaft cue (additive, never blocks clicks).
+    const beamStart = new THREE.Vector3(0.6, 11.2, -10.5);
+    const beamEnd = new THREE.Vector3(1.6, 0.25, 2.4);
+    const beamDelta = new THREE.Vector3().subVectors(beamEnd, beamStart);
+    const beamLength = beamDelta.length();
+    const beamGeo = new THREE.ConeGeometry(2.6, beamLength, 28, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#8fb6e6'),
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const beamShaft = new THREE.Mesh(beamGeo, beamMat);
+    beamShaft.position.copy(beamStart).addScaledVector(beamDelta, 0.5);
+    beamShaft.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      beamDelta.clone().normalize().negate(),
+    );
+    beamShaft.renderOrder = 2;
+    beamShaft.raycast = () => {};
+    scene.add(beamShaft);
 
     // =========================================================================
     // BUILD MAGICAL VOXEL LIBRARY DIORAMA + 8 INTERACTIVE PROJECT BOOKS
@@ -611,56 +659,121 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       lastTime = now;
       elapsed += prefersReducedMotion ? dt * 0.08 : dt;
 
-      // 1. Smooth background tint matching Dark / Aged Vellum theme
-      const targetBg = themeRef.current === 'dark' ? darkBg : lightBg;
-      (scene.background as THREE.Color).lerp(targetBg, 1 - Math.exp(-6 * dt));
+      // 1. Smooth background + fog tint (theme base, mood-tinted)
+      const isCandle = moodRef.current === 'candlelit';
+      const themeBase = themeRef.current === 'dark' ? darkBg : lightBg;
+      const moodFog = isCandle ? candleFog : moonFog;
+      // Fog carries the exact mood tint; the page beyond reads as the theme base.
+      (scene.background as THREE.Color).lerp(
+        _bgTint.copy(moodFog).lerp(themeBase, 0.4),
+        1 - Math.exp(-6 * dt),
+      );
       if (scene.fog instanceof THREE.FogExp2) {
-        scene.fog.color.copy(scene.background as THREE.Color);
+        scene.fog.color.lerp(moodFog, 1 - Math.exp(-6 * dt));
       }
 
-      // 2. Smooth lighting mood crossfade (Candlelit warm amber vs Moonlit blue-gold)
-      const isCandle = moodRef.current === 'candlelit';
+      // 2. Smooth lighting mood crossfade (Candlelit warm amber vs Moonlit blue-silver)
       const flickerA = 1 + Math.sin(elapsed * 7.4) * 0.08 + Math.sin(elapsed * 13.1) * 0.04;
       const flickerB = 1 + Math.cos(elapsed * 6.2) * 0.05;
       const arcanePulse = 1 + Math.sin(elapsed * 0.8) * 0.08;
+      const kMood = 1 - Math.exp(-4 * dt);
+
+      // Exposure keeps Candle warm/bright and Moon deeper for strong contrast.
+      renderer.toneMappingExposure = THREE.MathUtils.damp(
+        renderer.toneMappingExposure,
+        isCandle ? 1.1 : 0.93,
+        4,
+        dt,
+      );
+
+      // Cool key/rim stay present in both modes but lead in Moon mode.
       keyLight.intensity = THREE.MathUtils.damp(
         keyLight.intensity,
-        isCandle ? 0.8 : 1.05,
+        isCandle ? 0.3 : 0.95,
         4.5,
         dt,
       );
       keyLight.color.lerp(
-        isCandle ? _vec3Color('#8fa3bc') : _vec3Color('#a9c0da'),
-        1 - Math.exp(-4 * dt),
-      );
-      hemiLight.intensity = THREE.MathUtils.damp(
-        hemiLight.intensity,
-        isCandle ? 0.35 : 0.45,
-        4.5,
-        dt,
+        isCandle ? _vec3Color('#907b59') : _vec3Color('#8faece'),
+        kMood,
       );
       rimLight.intensity = THREE.MathUtils.damp(
         rimLight.intensity,
-        isCandle ? 0.45 : 0.6,
+        isCandle ? 0.18 : 0.6,
         4.5,
         dt,
       );
-      hearthLight.intensity = (isCandle ? 4.5 : 3.0) * flickerA;
-      deskLight.intensity = (isCandle ? 3.4 : 2.4) * flickerB;
+
+      // Shared ambient/hemisphere — never washes out or zeroes a mode.
+      hemiLight.intensity = THREE.MathUtils.damp(
+        hemiLight.intensity,
+        isCandle ? 0.14 : 0.42,
+        4.5,
+        dt,
+      );
+      hemiLight.color.lerp(
+        isCandle ? _vec3Color('#31200f') : _vec3Color('#1b2735'),
+        kMood,
+      );
+      hemiLight.groundColor.lerp(
+        isCandle ? _vec3Color('#150d06') : _vec3Color('#0a0d12'),
+        kMood,
+      );
+      scene.environmentIntensity = THREE.MathUtils.damp(
+        scene.environmentIntensity,
+        isCandle ? 0.1 : 0.3,
+        4,
+        dt,
+      );
+
+      // Warm tallow sources — strong amber in Candle mode, near-off in Moon mode.
+      hearthLight.intensity = (isCandle ? 11 : 0.3) * flickerA;
+      hearthLight.color.lerp(_vec3Color('#d8893a'), kMood);
+      deskLight.intensity = (isCandle ? 8.5 : 0.24) * flickerB;
+      deskLight.color.lerp(_vec3Color('#d8893a'), kMood);
+      shelfLight.intensity = (isCandle ? 4.0 : 0.16) * flickerB;
+      shelfLight.color.lerp(_vec3Color('#d8893a'), kMood);
+
+      // Window glow — muted warm in Candle mode, cool moonlight read in Moon mode.
       windowLight.intensity = THREE.MathUtils.damp(
         windowLight.intensity,
-        isCandle ? 1.0 : 1.4,
+        isCandle ? 0.3 : 1.1,
         4,
         dt,
       );
       windowLight.color.lerp(
-        isCandle ? _vec3Color('#5a8276') : _vec3Color('#6e8fa6'),
-        1 - Math.exp(-4 * dt),
+        isCandle ? _vec3Color('#6b5a3f') : _vec3Color('#6e8fa6'),
+        kMood,
       );
+
       arcaneLight.intensity =
-        THREE.MathUtils.damp(arcaneLight.intensity, isCandle ? 2.0 : 2.6, 4, dt) *
+        THREE.MathUtils.damp(arcaneLight.intensity, isCandle ? 1.6 : 2.4, 4, dt) *
         arcanePulse;
-      shelfLight.intensity = (isCandle ? 1.4 : 1.0) * flickerB;
+
+      // Focused moonbeam spotlight + faint shaft cue (Moon mode only).
+      moonBeam.intensity = THREE.MathUtils.damp(
+        moonBeam.intensity,
+        isCandle ? 0 : 180,
+        4,
+        dt,
+      );
+      beamMat.opacity = THREE.MathUtils.damp(beamMat.opacity, isCandle ? 0 : 0.035, 4, dt);
+      beamShaft.visible = beamMat.opacity > 0.005;
+
+      // Window stained-glass rim: cool moonlit highlight vs faint warm inner glow.
+      for (const glassMat of diorama.stainedGlassMats) {
+        glassMat.emissive.lerp(
+          isCandle ? _vec3Color('#2a1c0e') : _vec3Color('#7fa4ce'),
+          kMood,
+        );
+        glassMat.emissiveIntensity = THREE.MathUtils.damp(
+          glassMat.emissiveIntensity,
+          isCandle ? 0.18 : 0.62,
+          4,
+          dt,
+        );
+      }
+
       // 3. Smooth damped camera preset transitions
       const goal = transitionGoalRef.current;
       if (goal.active) {
@@ -828,6 +941,8 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       for (const bh of bookHandles) {
         for (const d of bh.disposables) d.dispose();
       }
+      beamGeo.dispose();
+      beamMat.dispose();
       envTarget.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {

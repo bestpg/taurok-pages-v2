@@ -31,28 +31,28 @@
 }
 
 :root {
-  /* Cold Ashen Vellum (Optional Light Theme) */
-  --theme-canvas: #d9d7d2;
-  --theme-surface: #e4e2dd;
-  --theme-surface-raised: #efeee9;
-  --theme-surface-inset: #cfcdc8;
-  --theme-ink: #1a1c20;
-  --theme-ink-muted: #4b4f57;
-  --theme-ink-faint: #6e737b;
-  --theme-walnut: #2a2d33;
-  --theme-brass: #6e737b;
-  --theme-brass-bright: #3a3e45;
-  --theme-brass-dim: #9a9ea5;
-  --theme-border-hair: rgba(40, 44, 50, 0.2);
-  --theme-border-ornate: rgba(40, 44, 50, 0.3);
-  --theme-page: #f4f2ed;
-  --theme-page-deep: #e7e4de;
-  --theme-page-ink: #1a1c20;
-  --theme-page-muted: #4b4f57;
-  --theme-oxblood: #8e2b2b;
+  /* Weathered Aged-Iron Slate ("Hell" / alternate theme — stays dark, never paper-white) */
+  --theme-canvas: #16191e;
+  --theme-surface: #1e2229;
+  --theme-surface-raised: #242932;
+  --theme-surface-inset: #11141a;
+  --theme-ink: #e2ddd3;
+  --theme-ink-muted: #a3a9b3;
+  --theme-ink-faint: #7c828c;
+  --theme-walnut: #262b33;
+  --theme-brass: #9aa2ac;
+  --theme-brass-bright: #c6ccd4;
+  --theme-brass-dim: #6e757f;
+  --theme-border-hair: rgba(182, 190, 202, 0.14);
+  --theme-border-ornate: rgba(182, 190, 202, 0.22);
+  --theme-page: #1b1f26;
+  --theme-page-deep: #131720;
+  --theme-page-ink: #e2ddd3;
+  --theme-page-muted: #a3a9b3;
+  --theme-oxblood: #a63434;
   --theme-moss: #3e4a44;
-  --theme-accent: #8e2b2b;
-  --theme-accent-hover: #a33636;
+  --theme-accent: #a63434;
+  --theme-accent-hover: #c04040;
 }
 
 .dark {
