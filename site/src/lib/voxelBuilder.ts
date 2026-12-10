@@ -16,6 +16,7 @@ export type VoxelMaterialKind =
   | 'paper'
   | 'wax'
   | 'leather'
+  | 'spine'
   | 'glassAmber'
   | 'glassBlue'
   | 'glassGold'
@@ -47,6 +48,33 @@ function pickVoxelTone(lightness: number, stops: Array<[number, string]>): strin
     if (lightness <= max) return hex;
   }
   return stops[stops.length - 1][1];
+}
+
+/** Convert an HSL triple (in sRGB space) to a 6-digit hex string. */
+function hslToHexString(h: number, s: number, l: number): string {
+  const channel = (n: number) =>
+    Math.round(Math.min(Math.max(n, 0), 1) * 255)
+      .toString(16)
+      .padStart(2, '0');
+
+  if (s === 0) {
+    const grey = channel(l);
+    return `#${grey}${grey}${grey}`;
+  }
+
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hueToRgb = (t: number) => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+
+  return `#${channel(hueToRgb(h + 1 / 3))}${channel(hueToRgb(h))}${channel(hueToRgb(h - 1 / 3))}`;
 }
 
 /**
@@ -148,6 +176,16 @@ function remapVoxelColor(hex: string, kind: VoxelMaterialKind): string {
         ]);
       }
       break;
+    case 'spine': {
+      // Decorative filler spines: preserve the authored hue but clamp to a dark,
+      // low-saturation band so they stay understated next to the project volumes.
+      const srgb = { h: 0, s: 0, l: 0 };
+      source.getHSL(srgb, THREE.SRGBColorSpace);
+      const sat = Math.min(srgb.s, 0.24);
+      const light = Math.min(Math.max(srgb.l, 0.1), 0.27);
+      out = hslToHexString(srgb.h, sat, light);
+      break;
+    }
     case 'bronze':
       out = pickVoxelTone(hsl.l, [
         [0.2, '#4a3a22'],
@@ -641,6 +679,13 @@ export function createVoxelMaterialLibrary(
       map: faceTex,
       roughness: 0.56,
       metalness: 0.06,
+    }),
+    spine: new THREE.MeshStandardMaterial({
+      // Understated matte filler spines — deliberately lower sheen than leather.
+      color: 0xffffff,
+      map: faceTex,
+      roughness: 0.74,
+      metalness: 0.02,
     }),
     paper: new THREE.MeshStandardMaterial({
       color: 0xffffff,

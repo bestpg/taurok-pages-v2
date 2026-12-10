@@ -46,21 +46,31 @@ function mulberry32(seed: number) {
   };
 }
 
-// Muted vintage leather spine palette for decorative background filler books
-// Intentionally subtler than the 8 interactive gold-clasped project volumes
+// Muted vintage spine palette for decorative background filler books.
+// Five low-saturation families — muted charcoal, dusty umber, faded slate,
+// dark rust/oxblood, muted moss — kept deliberately subtler than the 8
+// interactive gold-clasped project volumes.
 const FILLER_BOOK_COLORS = [
-  '#2d2119',
-  '#38281e',
-  '#251c16',
-  '#3e261f',
-  '#292c25',
-  '#2f251e',
-  '#453224',
-  '#232127',
-  '#362a20',
-  '#3b231e',
-  '#2b241d',
-  '#423526',
+  // Muted charcoal
+  '#26272b',
+  '#2c2e33',
+  '#212226',
+  // Dusty umber
+  '#33281c',
+  '#3a2e21',
+  '#2e241a',
+  // Faded slate
+  '#28303a',
+  '#2e3742',
+  '#232a33',
+  // Dark rust / oxblood
+  '#361f1b',
+  '#3d241f',
+  '#2c1917',
+  // Muted moss / olive-brown
+  '#2c301f',
+  '#333827',
+  '#272b1c',
 ];
 
 /**
@@ -338,7 +348,7 @@ export function buildLibraryDiorama(
           cx = xMid + 0.26;
           continue;
         }
-        const bw = 0.32 + rand() * 0.28;
+        const bw = 0.34 + rand() * 0.32;
         const centerX = cx + bw * 0.5;
 
         // Check overlap with any interactive 'z+' project book on this shelf
@@ -358,8 +368,8 @@ export function buildLibraryDiorama(
           const stackH = 0.34;
           const colA = FILLER_BOOK_COLORS[Math.floor(rand() * FILLER_BOOK_COLORS.length)];
           const colB = FILLER_BOOK_COLORS[Math.floor(rand() * FILLER_BOOK_COLORS.length)];
-          v.addBounds(cx, sy, -10.75, cx + 1.15, sy + stackH, -9.55, colA, 'leather');
-          v.addBounds(cx + 0.08, sy + stackH, -10.68, cx + 1.05, sy + stackH * 1.9, -9.62, colB, 'leather');
+          v.addBounds(cx, sy, -10.75, cx + 1.15, sy + stackH, -9.55, colA, 'spine');
+          v.addBounds(cx + 0.08, sy + stackH, -10.68, cx + 1.05, sy + stackH * 1.9, -9.62, colB, 'spine');
           if (rand() < 0.65) {
             // Miniature brass orb / vase curiosity
             v.addCenter(cx + 0.58, sy + stackH * 1.9 + 0.26, -10.15, 0.34, 0.48, 0.34, '#9b7b3e', 'brass');
@@ -368,11 +378,11 @@ export function buildLibraryDiorama(
           continue;
         }
 
-        const bh = 1.48 + rand() * 0.66;
-        const bd = 1.2 + rand() * 0.28;
+        const bh = 1.42 + rand() * 0.78;
+        const bd = 1.18 + rand() * 0.3;
         const col = FILLER_BOOK_COLORS[Math.floor(rand() * FILLER_BOOK_COLORS.length)];
         const zSpine = -9.45 - rand() * 0.18;
-        v.addBounds(cx, sy, zSpine - bd, cx + bw - 0.03, sy + bh, zSpine, col, 'leather');
+        v.addBounds(cx, sy, zSpine - bd, cx + bw - 0.03, sy + bh, zSpine, col, 'spine');
         // Cream page top edge inset
         v.addBounds(cx + 0.04, sy + bh - 0.08, zSpine - bd + 0.04, cx + bw - 0.07, sy + bh + 0.01, zSpine - 0.08, '#cfc1a6', 'paper');
         // Occasional understated thin spine band
@@ -434,7 +444,7 @@ export function buildLibraryDiorama(
           cz = zMid + 0.26;
           continue;
         }
-        const bw = 0.32 + rand() * 0.28;
+        const bw = 0.34 + rand() * 0.32;
         const centerZ = cz + bw * 0.5;
 
         const clashes = PROJECTS.some((p) => {
@@ -452,8 +462,8 @@ export function buildLibraryDiorama(
           const stackH = 0.34;
           const colA = FILLER_BOOK_COLORS[Math.floor(rand() * FILLER_BOOK_COLORS.length)];
           const colB = FILLER_BOOK_COLORS[Math.floor(rand() * FILLER_BOOK_COLORS.length)];
-          v.addBounds(-10.75, sy, cz, -9.55, sy + stackH, cz + 1.15, colA, 'leather');
-          v.addBounds(-10.68, sy + stackH, cz + 0.08, -9.62, sy + stackH * 1.9, cz + 1.05, colB, 'leather');
+          v.addBounds(-10.75, sy, cz, -9.55, sy + stackH, cz + 1.15, colA, 'spine');
+          v.addBounds(-10.68, sy + stackH, cz + 0.08, -9.62, sy + stackH * 1.9, cz + 1.05, colB, 'spine');
           if (rand() < 0.65) {
             v.addCenter(-10.15, sy + stackH * 1.9 + 0.26, cz + 0.58, 0.34, 0.48, 0.34, '#9b7b3e', 'brass');
           }
@@ -461,11 +471,11 @@ export function buildLibraryDiorama(
           continue;
         }
 
-        const bh = 1.48 + rand() * 0.66;
-        const bd = 1.2 + rand() * 0.28;
+        const bh = 1.42 + rand() * 0.78;
+        const bd = 1.18 + rand() * 0.3;
         const col = FILLER_BOOK_COLORS[Math.floor(rand() * FILLER_BOOK_COLORS.length)];
         const xSpine = -9.45 - rand() * 0.18;
-        v.addBounds(xSpine - bd, sy, cz, xSpine, sy + bh, cz + bw - 0.03, col, 'leather');
+        v.addBounds(xSpine - bd, sy, cz, xSpine, sy + bh, cz + bw - 0.03, col, 'spine');
         v.addBounds(xSpine - bd + 0.04, sy + bh - 0.08, cz + 0.04, xSpine - 0.08, sy + bh + 0.01, cz + bw - 0.07, '#cfc1a6', 'paper');
         if (rand() < 0.45) {
           v.addBounds(xSpine - 0.02, sy + bh * 0.72, cz, xSpine + 0.025, sy + bh * 0.77, cz + bw - 0.03, '#8c6e38', 'brass');

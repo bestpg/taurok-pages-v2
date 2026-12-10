@@ -384,18 +384,18 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     rimLight.position.set(-18, 16, -14);
     scene.add(rimLight);
 
-    // Barely-there cold front fill; no warm room lamp.
+    // Barely-there cold front fill (the warm room bounce is candleFill below).
     const shelfFill = new THREE.DirectionalLight('#1b222c', 0.18);
     shelfFill.position.set(12, 8, 22);
     scene.add(shelfFill);
 
     // Warm tallow candles — boosted amber in Candle mode, near-off in Moon mode.
-    const hearthLight = new THREE.PointLight('#d8893a', 4.5, 7.5, 2);
+    const hearthLight = new THREE.PointLight('#d8893a', 4.5, 9.5, 2);
     hearthLight.position.set(-8.1, 2.3, 1.05);
     scene.add(hearthLight);
 
     // Tallow candle on the reading desk.
-    const deskLight = new THREE.PointLight('#d8893a', 3.4, 6.0, 2);
+    const deskLight = new THREE.PointLight('#d8893a', 3.4, 7.8, 2);
     deskLight.position.set(3.8, 5.2, 0.2);
     scene.add(deskLight);
 
@@ -410,9 +410,15 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     scene.add(arcaneLight);
 
     // A second dim tallow sconce by the shelves.
-    const shelfLight = new THREE.PointLight('#d8893a', 1.4, 4.5, 2);
+    const shelfLight = new THREE.PointLight('#d8893a', 1.4, 6.0, 2);
     shelfLight.position.set(-1.95, 8.2, -9.8);
     scene.add(shelfLight);
+
+    // Gentle warm room fill/bounce so dark wood and corners stay legible in
+    // Candle mode; held at zero in Moon mode to keep that pass untouched.
+    const candleFill = new THREE.PointLight('#d8893a', 0, 40, 2);
+    candleFill.position.set(0.5, 6.4, 0.8);
+    scene.add(candleFill);
 
     // =========================================================================
     // MOONBEAM — focused cool spotlight pouring in through the window
@@ -747,12 +753,19 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       );
 
       // Warm tallow sources — strong amber in Candle mode, near-off in Moon mode.
-      hearthLight.intensity = (isCandle ? 11 : 0.3) * flickerA;
+      hearthLight.intensity = (isCandle ? 14.5 : 0.3) * flickerA;
       hearthLight.color.lerp(_vec3Color('#d8893a'), kMood);
-      deskLight.intensity = (isCandle ? 8.5 : 0.24) * flickerB;
+      deskLight.intensity = (isCandle ? 11 : 0.24) * flickerB;
       deskLight.color.lerp(_vec3Color('#d8893a'), kMood);
-      shelfLight.intensity = (isCandle ? 4.0 : 0.16) * flickerB;
+      shelfLight.intensity = (isCandle ? 5.2 : 0.16) * flickerB;
       shelfLight.color.lerp(_vec3Color('#d8893a'), kMood);
+      // Gentle warm bounce; strictly zero in Moon mode.
+      candleFill.intensity = THREE.MathUtils.damp(
+        candleFill.intensity,
+        isCandle ? 5 : 0,
+        4,
+        dt,
+      );
 
       // Window glow — muted warm in Candle mode, cool moonlight read in Moon mode.
       windowLight.intensity = THREE.MathUtils.damp(
