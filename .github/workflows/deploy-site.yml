@@ -51,7 +51,9 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         working-directory: site
-        run: npx wrangler pages deploy dist --project-name=taurok --branch=main
+        # Preview-only: 'staging' is not the project's production branch (main),
+        # so this never promotes to taurok.com. Production stays manual for now.
+        run: npx wrangler pages deploy dist --project-name=taurok --branch=staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

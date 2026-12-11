@@ -43,6 +43,9 @@ Thumbs.db
 .temp/
 .cache/
 
+# ---- Stray generated asset (not referenced by the site; uses favicon.svg) ----
+site/public/favicon.png
+
 # ---- Ansible local state (collections/roles are installed, not vendored) ----
 ansible/collections/
 ansible/roles/
