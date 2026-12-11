@@ -65,6 +65,7 @@ export const RconConsole: React.FC = () => {
 
   const idRef = useRef(1);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const push = useCallback(
     (kind: EntryKind, text: string, locale?: Entry['locale']) => {
@@ -201,20 +202,33 @@ export const RconConsole: React.FC = () => {
     runCommand(input);
   };
 
+  // Clicking anywhere in the console focuses the prompt, unless the user is
+  // selecting text, clicking a link, or pressing the refresh/action buttons.
+  const handleConsoleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('button, a, input, select, textarea')) return;
+    const selection = window.getSelection();
+    if (selection && selection.toString().trim().length > 0) return;
+    inputRef.current?.focus();
+  };
+
   const prompt = (
     <span className="shrink-0 select-none text-[#8E2B2B]">taurok@bmc5:~$</span>
   );
   const statusLabel = online === null ? 'connecting' : online ? 'live' : 'offline';
 
   return (
-    <div className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-[3px] border border-[rgba(180,186,196,0.2)] bg-[#101215]">
+    <div
+      className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-[3px] border border-[rgba(180,186,196,0.2)] bg-[#101215]"
+      onClick={handleConsoleClick}
+    >
       {/* Inlaid iron header: hairline division, wax status bead, quiet refresh */}
       <div
         className="flex items-center gap-2 border-b border-[rgba(180,186,196,0.16)] bg-[#0c0e10] px-3 py-2"
         title={API_URL}
       >
         <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#8E2B2B] motion-reduce:animate-none" />
-        <span className="truncate font-mono text-[11px] text-[#7B7F87]">
+        <span className="truncate font-mono text-[12px] text-[#7B7F87]">
           minecraft-server · {statusLabel}
         </span>
         <span className="ml-auto flex items-center border-l border-[rgba(180,186,196,0.16)] pl-2">
@@ -234,7 +248,7 @@ export const RconConsole: React.FC = () => {
       {/* Terminal output + inline prompt */}
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto bg-[#101215] px-4 py-3 font-mono text-[12px] leading-[1.6] text-[#D6D2C9] sm:px-5"
+        className="min-h-0 flex-1 overflow-y-auto bg-[#101215] px-4 py-3 font-mono text-[13.5px] leading-[1.7] text-[#D6D2C9] sm:px-5"
       >
         <div className="text-[#6E737B]">
           minecraft-server · {tr('tippe', 'type')}{' '}
@@ -293,17 +307,18 @@ export const RconConsole: React.FC = () => {
             {!input && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-0 h-[13px] w-px -translate-y-1/2 animate-pulse bg-[#8E2B2B] motion-reduce:animate-none"
+                className="pointer-events-none absolute top-1/2 left-0 h-[15px] w-px -translate-y-1/2 animate-pulse bg-[#8E2B2B] motion-reduce:animate-none"
               />
             )}
             <input
+              ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               spellCheck={false}
               autoComplete="off"
               aria-label={tr('Terminal-Eingabe', 'Terminal input')}
-              className={`w-full border-0 bg-transparent p-0 font-mono text-[12px] text-[#D6D2C9] outline-none ${
+              className={`w-full border-0 bg-transparent p-0 font-mono text-[13.5px] text-[#D6D2C9] outline-none ${
                 input ? 'caret-[#8E2B2B]' : 'caret-transparent'
               }`}
             />

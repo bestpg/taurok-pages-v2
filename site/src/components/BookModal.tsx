@@ -492,7 +492,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                 className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 font-medium text-ink-muted transition-colors hover:border-border-ornate hover:text-ink whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-brass" />
-                {t({ de: 'Voriges Band', en: 'Previous volume' })}
+                {t({ de: 'Vorheriger Band', en: 'Previous Volume' })}
               </button>
 
               <span className="hidden font-mono text-[11px] tabular-nums text-ink-muted sm:inline">
@@ -505,7 +505,7 @@ export const BookModal: React.FC<BookModalProps> = ({
                 onClick={() => handleStepVolume(1)}
                 className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 font-medium text-ink-muted transition-colors hover:border-border-ornate hover:text-ink whitespace-nowrap shrink-0"
               >
-                {t({ de: 'Nächstes Band', en: 'Next volume' })}
+                {t({ de: 'Nächster Band', en: 'Next Volume' })}
                 <ArrowRight className="h-3.5 w-3.5 text-brass" />
               </button>
             </div>

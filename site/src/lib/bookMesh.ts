@@ -23,6 +23,8 @@ export interface InteractiveBookHandle {
   hoverProgress: number;
   pickupProgress: number;
   openProgress: number;
+  /** Locate-on-shelf highlight blend weight (0..1) */
+  highlightProgress: number;
   /** Resources for cleanup */
   disposables: Array<{ dispose: () => void }>;
 }
@@ -294,6 +296,7 @@ export function createInteractiveBook(
     hoverProgress: 0,
     pickupProgress: 0,
     openProgress: 0,
+    highlightProgress: 0,
     disposables,
   };
 }

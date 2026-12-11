@@ -139,6 +139,8 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
   const themeRef = useRef<'dark' | 'light'>(theme);
   const onSelectRef = useRef(onSelectProject);
   const pickupTimerRef = useRef<number | null>(null);
+  /** Book id pulsed by "Locate on Shelf"; cleared on selection or shelf interaction. */
+  const highlightIdRef = useRef<string | null>(null);
 
   const transitionGoalRef = useRef<{
     active: boolean;
@@ -154,7 +156,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
 
   useEffect(() => {
     activeIdRef.current = activeProject?.id ?? null;
-    if (!activeProject) {
+    if (activeProject) {
+      // A book was selected (3D click, catalogue or gallery) → settle the locate highlight.
+      highlightIdRef.current = null;
+    } else {
       pickingIdRef.current = null;
       setPickingId(null);
     }
@@ -207,20 +212,17 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     );
   }, []);
 
-  // Support "Locate on Shelf" triggered from the responsive Gallery below
+  // Support "Locate on Shelf" triggered from the responsive Gallery below:
+  // smoothly frame the bay and pulse a wax-crimson highlight on the book.
   useEffect(() => {
     if (!pendingLocateId) return;
     const found = PROJECTS.find((p) => p.id === pendingLocateId);
     if (found) {
       applyCameraPreset(found.book.zone);
-      const timer = window.setTimeout(() => {
-        triggerBookPickup(found);
-      }, 420);
-      onLocateHandled();
-      return () => window.clearTimeout(timer);
+      highlightIdRef.current = found.id;
     }
     onLocateHandled();
-  }, [pendingLocateId, applyCameraPreset, triggerBookPickup, onLocateHandled]);
+  }, [pendingLocateId, applyCameraPreset, onLocateHandled]);
 
   // Keyboard shortcut 'H' to toggle HUD dock
   useEffect(() => {
@@ -583,6 +585,8 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
 
     const handlePointerDown = (e: PointerEvent) => {
       pointerDownPos = { x: e.clientX, y: e.clientY };
+      // Any direct interaction with the shelf settles the locate highlight.
+      highlightIdRef.current = null;
       if (!hoveredId) renderer.domElement.style.cursor = 'grabbing';
     };
 
@@ -869,17 +873,27 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       _targetQuat.setFromRotationMatrix(_rotMat);
 
       const selectedId = activeIdRef.current ?? pickingIdRef.current;
+      const highlightId = highlightIdRef.current;
 
       // 8. Animate each of the 8 interactive project books
       for (let i = 0; i < bookHandles.length; i++) {
         const bh = bookHandles[i];
         const isPicked = selectedId === bh.project.id;
         const isHovered = hoveredId === bh.project.id && !selectedId;
+        const isHighlighted =
+          highlightId === bh.project.id && !selectedId && !isHovered;
 
         bh.hoverProgress = THREE.MathUtils.damp(
           bh.hoverProgress,
           isHovered ? 1 : 0,
           11,
+          dt,
+        );
+        // Locate highlight: wax-crimson pulse + a slightly larger forward nudge.
+        bh.highlightProgress = THREE.MathUtils.damp(
+          bh.highlightProgress,
+          isHighlighted ? 1 : 0,
+          5,
           dt,
         );
         bh.pickupProgress = THREE.MathUtils.damp(
@@ -895,10 +909,13 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           dt,
         );
 
-        // Rest + subtle hover slide-out (a slight nudge along the outward shelf axis)
+        const hl = bh.highlightProgress;
+        const hlPulse = 0.62 + 0.38 * Math.sin(elapsed * 3.4);
+
+        // Rest + subtle hover slide-out, plus a larger locate highlight nudge
         _vec3A
           .copy(bh.restPos)
-          .addScaledVector(bh.pullDir, bh.hoverProgress * 0.07);
+          .addScaledVector(bh.pullDir, bh.hoverProgress * 0.07 + hl * 0.13);
 
         if (bh.pickupProgress > 0.002) {
           // Hover floating spot slightly in front of controls.target toward camera
@@ -922,7 +939,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         } else {
           bh.root.position.copy(_vec3A);
           bh.root.quaternion.copy(bh.restQuat);
-          const s = 1 + bh.hoverProgress * 0.07;
+          const s = 1 + bh.hoverProgress * 0.07 + hl * 0.06;
           bh.root.scale.setScalar(s);
         }
 
@@ -931,14 +948,25 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         // front side of the book instead of folding it in behind the pages.
         bh.frontCoverPivot.rotation.y = -bh.openProgress * Math.PI * 0.98;
 
+        // Locate highlight tints the cover leather toward wax-crimson.
+        bh.coverMaterial.emissive.lerp(
+          hl > 0.01 ? _vec3Color('#8e2b2b') : _vec3Color('#1a1414'),
+          1 - Math.exp(-4 * dt),
+        );
+
         // Subtle warm golden glint on interactive spines (elevated smoothly on hover)
         const basePulse = 0.22 + Math.sin(elapsed * 1.65 + i * 0.9) * 0.08;
         bh.foilMaterial.emissiveIntensity =
-          basePulse + bh.hoverProgress * 0.65 + bh.pickupProgress * 0.4;
+          basePulse + bh.hoverProgress * 0.65 + bh.pickupProgress * 0.4 + hl * 0.3;
         bh.beaconMaterial.emissiveIntensity =
-          0.45 + Math.sin(elapsed * 2.1 + i * 1.1) * 0.2 + bh.hoverProgress * 0.9;
+          0.45 +
+          Math.sin(elapsed * 2.1 + i * 1.1) * 0.2 +
+          bh.hoverProgress * 0.9 +
+          hl * (0.9 + 0.6 * hlPulse);
         bh.coverMaterial.emissiveIntensity =
-          bh.hoverProgress * 0.48 + bh.pickupProgress * 0.3;
+          bh.hoverProgress * 0.48 +
+          bh.pickupProgress * 0.3 +
+          hl * (0.45 + 0.35 * hlPulse);
       }
 
       renderer.render(scene, camera);

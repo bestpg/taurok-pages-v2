@@ -94,6 +94,7 @@ export function App() {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [pendingLocateId, setPendingLocateId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [imprintOpen, setImprintOpen] = useState(false);
 
   const activeProject = useMemo(
     () => (activeProjectId ? projects.find((p) => p.id === activeProjectId) ?? null : null),
@@ -105,6 +106,15 @@ export function App() {
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
   }, [theme]);
+
+  useEffect(() => {
+    if (!imprintOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setImprintOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [imprintOpen]);
 
   const handleToggleTheme = useCallback(
     () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark')),
@@ -401,6 +411,13 @@ export function App() {
                 {t(link.label)}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => setImprintOpen(true)}
+              className="transition-colors hover:text-brass whitespace-nowrap shrink-0"
+            >
+              {t({ de: 'Impressum', en: 'Imprint' })}
+            </button>
             <a href="#top" className="inline-flex items-center gap-1 text-brass transition-colors hover:text-brass-bright whitespace-nowrap shrink-0">
               {lang === 'de' ? 'Nach oben' : 'Top'}
               <ArrowUp className="h-3.5 w-3.5" />
@@ -410,6 +427,87 @@ export function App() {
       </footer>
 
       <BookModal project={activeProject} onClose={() => setActiveProjectId(null)} onNavigate={navigateProject} />
+
+      {/* ===== IMPRINT / IMPRESSUM MODAL ===== */}
+      {imprintOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/82 p-4 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="imprint-title"
+          onClick={() => setImprintOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-lg border border-border-ornate bg-surface p-6 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-border-hair pb-3">
+              <div>
+                <p className="font-display text-base italic text-brass">
+                  {lang === 'de' ? 'Rechtliches' : 'Legal'}
+                </p>
+                <h2 id="imprint-title" className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink">
+                  {t({ de: 'Impressum', en: 'Imprint' })}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setImprintOpen(false)}
+                className="inline-flex items-center gap-1.5 border border-border-ornate bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-brass hover:text-brass whitespace-nowrap shrink-0"
+              >
+                <X className="h-3.5 w-3.5" />
+                {t({ de: 'Schließen', en: 'Close' })}
+              </button>
+            </div>
+
+            {/* Editable imprint fields — placeholders to complete before a legal launch. */}
+            {/* TODO: insert the full street address (Straße, Hausnummer, PLZ) below, and
+                add any required legal details (Gewerbe, WKO, UID, Firmenbuchnummer) if applicable. */}
+            <dl className="mt-5 space-y-4 text-sm">
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Medieninhaber & Verantwortlicher', en: 'Publisher & responsible' })}
+                </dt>
+                <dd className="mt-1 font-medium text-ink">Mario Taurok</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Anschrift', en: 'Address' })}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  <span className="text-ink-faint">
+                    [{t({ de: 'Straße und Hausnummer ergänzen', en: 'add street and number' })}]
+                  </span>
+                  <br />
+                  1xxx Wien
+                  <br />
+                  {t({ de: 'Österreich', en: 'Austria' })}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Kontakt', en: 'Contact' })}
+                </dt>
+                <dd className="mt-1">
+                  <a
+                    href="mailto:mario.taurok@proton.me"
+                    className="text-brass transition-colors hover:text-brass-bright"
+                  >
+                    mario.taurok@proton.me
+                  </a>
+                </dd>
+              </div>
+            </dl>
+
+            <p className="mt-5 border-t border-border-hair pt-3 text-[11px] leading-relaxed text-ink-muted">
+              {t({
+                de: 'Platzhalter: Diese Angaben müssen vor einem rechtsverbindlichen Einsatz mit der vollständigen Anschrift und den nötigen rechtlichen Details (z. B. Gewerbe, UID, Firmenbuch) ergänzt werden.',
+                en: 'Placeholder: before any legally binding use, complete these details with the full address and any required legal information (e.g. trade licence, VAT ID, company register).',
+              })}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
