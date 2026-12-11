@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CATEGORY_LABELS, ProjectTome } from '../data/projects';
 import { useI18n } from '../i18n';
 import { McPylonDiagram } from './McPylonDiagram';
+import { CloudflightPlate } from './CloudflightPlate';
 
 interface ProjectPlateProps {
   project: ProjectTome;
@@ -178,6 +179,18 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
         aria-label={project.imageAlt}
       >
         <McPylonDiagram className={imageClassName} />
+      </div>
+    );
+  }
+
+  if (project.id === 'cloudflight-2025-2026') {
+    return (
+      <div
+        className={`flex h-full w-full items-center justify-center overflow-hidden bg-[#0B0C0E] ${className}`}
+        role="img"
+        aria-label={project.imageAlt}
+      >
+        <CloudflightPlate className={imageClassName} />
       </div>
     );
   }
