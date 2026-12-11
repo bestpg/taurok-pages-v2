@@ -438,7 +438,7 @@ export function App() {
           onClick={() => setImprintOpen(false)}
         >
           <div
-            className="relative w-full max-w-lg border border-border-ornate bg-surface p-6 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:p-8"
+            className="relative flex max-h-[90vh] w-full max-w-xl flex-col border border-border-ornate bg-surface p-6 shadow-[0_32px_90px_rgba(0,0,0,0.85)] sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-border-hair pb-3">
@@ -460,51 +460,88 @@ export function App() {
               </button>
             </div>
 
-            {/* Editable imprint fields — placeholders to complete before a legal launch. */}
-            {/* TODO: insert the full street address (Straße, Hausnummer, PLZ) below, and
-                add any required legal details (Gewerbe, WKO, UID, Firmenbuchnummer) if applicable. */}
-            <dl className="mt-5 space-y-4 text-sm">
+            {/* Imprint content carried over from the previous taurok.com site. */}
+            {/* TODO: insert the full street address (Straße, Hausnummer, PLZ) below if a
+                complete postal address is required for your use case. */}
+            <div className="mt-5 space-y-5 overflow-y-auto text-sm leading-relaxed text-ink-muted">
               <div>
-                <dt className="text-xs uppercase tracking-wider text-ink-faint">
-                  {t({ de: 'Medieninhaber & Verantwortlicher', en: 'Publisher & responsible' })}
-                </dt>
-                <dd className="mt-1 font-medium text-ink">Mario Taurok</dd>
+                <h3 className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Diensteanbieter / Hosting', en: 'Service provider / hosting' })}
+                </h3>
+                <p className="mt-1 text-ink">
+                  Netsnek
+                  <br />
+                  Florian Kleber
+                  <br />
+                  <a
+                    href="https://netsnek.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-brass underline transition-colors hover:text-brass-bright"
+                  >
+                    netsnek.com
+                  </a>
+                </p>
               </div>
+
               <div>
-                <dt className="text-xs uppercase tracking-wider text-ink-faint">
-                  {t({ de: 'Anschrift', en: 'Address' })}
-                </dt>
-                <dd className="mt-1 text-ink">
+                <h3 className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Inhaltlich verantwortlich', en: 'Responsible for content' })}
+                </h3>
+                <p className="mt-1 text-ink">
+                  Mario Taurok
+                  <br />
                   <span className="text-ink-faint">
-                    [{t({ de: 'Straße und Hausnummer ergänzen', en: 'add street and number' })}]
+                    [{t({ de: 'Straße und Hausnummer ergänzen', en: 'add street and number' })}], 1xxx Wien,{' '}
+                    {t({ de: 'Österreich', en: 'Austria' })}
                   </span>
                   <br />
-                  1xxx Wien
-                  <br />
-                  {t({ de: 'Österreich', en: 'Austria' })}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-ink-faint">
-                  {t({ de: 'Kontakt', en: 'Contact' })}
-                </dt>
-                <dd className="mt-1">
+                  {t({ de: 'E-Mail:', en: 'Email:' })}{' '}
                   <a
                     href="mailto:mario.taurok@proton.me"
                     className="text-brass transition-colors hover:text-brass-bright"
                   >
                     mario.taurok@proton.me
                   </a>
-                </dd>
+                </p>
               </div>
-            </dl>
 
-            <p className="mt-5 border-t border-border-hair pt-3 text-[11px] leading-relaxed text-ink-muted">
-              {t({
-                de: 'Platzhalter: Diese Angaben müssen vor einem rechtsverbindlichen Einsatz mit der vollständigen Anschrift und den nötigen rechtlichen Details (z. B. Gewerbe, UID, Firmenbuch) ergänzt werden.',
-                en: 'Placeholder: before any legally binding use, complete these details with the full address and any required legal information (e.g. trade licence, VAT ID, company register).',
-              })}
-            </p>
+              <div>
+                <h3 className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Inhalt der Website', en: 'Content of the website' })}
+                </h3>
+                <p className="mt-1">
+                  {t({
+                    de: 'Diese Website dient der persönlichen Vorstellung und Bewerbung von Mario Taurok.',
+                    en: 'This website serves as a personal introduction and application presentation of Mario Taurok.',
+                  })}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Haftungsausschluss', en: 'Disclaimer' })}
+                </h3>
+                <p className="mt-1">
+                  {t({
+                    de: 'Die Inhalte dieser Website wurden mit größtmöglicher Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte wird jedoch keine Gewähr übernommen.',
+                    en: 'The contents of this website were created with the greatest possible care. However, no guarantee is given for the accuracy, completeness or topicality of the contents.',
+                  })}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xs uppercase tracking-wider text-ink-faint">
+                  {t({ de: 'Urheberrecht', en: 'Copyright' })}
+                </h3>
+                <p className="mt-1">
+                  {t({
+                    de: 'Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem österreichischen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.',
+                    en: 'The contents and works created by the site operators on these pages are subject to Austrian copyright law. Reproduction, editing, distribution and any kind of exploitation outside the limits of copyright require the written consent of the respective author or creator.',
+                  })}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}
