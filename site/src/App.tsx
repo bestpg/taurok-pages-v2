@@ -461,8 +461,8 @@ export function App() {
             </div>
 
             {/* Imprint content carried over from the previous taurok.com site. */}
-            {/* TODO: insert the full street address (Straße, Hausnummer, PLZ) below if a
-                complete postal address is required for your use case. */}
+            {/* Street, number and postal code are intentionally omitted for now;
+                add them here later if a complete postal address is required. */}
             <div className="mt-5 space-y-5 overflow-y-auto text-sm leading-relaxed text-ink-muted">
               <div>
                 <h3 className="text-xs uppercase tracking-wider text-ink-faint">
@@ -491,10 +491,7 @@ export function App() {
                 <p className="mt-1 text-ink">
                   Mario Taurok
                   <br />
-                  <span className="text-ink-faint">
-                    [{t({ de: 'Straße und Hausnummer ergänzen', en: 'add street and number' })}], 1xxx Wien,{' '}
-                    {t({ de: 'Österreich', en: 'Austria' })}
-                  </span>
+                  Wien, {t({ de: 'Österreich', en: 'Austria' })}
                   <br />
                   {t({ de: 'E-Mail:', en: 'Email:' })}{' '}
                   <a
