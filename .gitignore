@@ -46,6 +46,9 @@ Thumbs.db
 # ---- Stray generated asset (not referenced by the site; uses favicon.svg) ----
 site/public/favicon.png
 
+# ---- CV sources (full version contains personal data; kept out of git) ----
+site/cv/
+
 # ---- Ansible local state (collections/roles are installed, not vendored) ----
 ansible/collections/
 ansible/roles/
