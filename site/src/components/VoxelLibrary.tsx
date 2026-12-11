@@ -895,10 +895,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           dt,
         );
 
-        // Rest + hover slide-out position
+        // Rest + subtle hover slide-out (a slight nudge along the outward shelf axis)
         _vec3A
           .copy(bh.restPos)
-          .addScaledVector(bh.pullDir, bh.hoverProgress * 0.95);
+          .addScaledVector(bh.pullDir, bh.hoverProgress * 0.07);
 
         if (bh.pickupProgress > 0.002) {
           // Hover floating spot slightly in front of controls.target toward camera
@@ -1096,7 +1096,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
                     applyCameraPreset(proj.book.zone);
                     triggerBookPickup(proj);
                   }}
-                  className="group flex items-center gap-2.5 border border-border-hair bg-surface-raised px-2.5 py-2 text-left transition-colors hover:border-brass"
+                  className="group flex items-center gap-2.5 border border-border-hair bg-surface-raised px-2.5 py-2 text-left transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[rgba(142,43,43,0.5)] hover:shadow-[0_10px_24px_-14px_rgba(142,43,43,0.55)] focus-visible:border-[rgba(142,43,43,0.6)]"
                 >
                   <span
                     className="h-7 w-2 shrink-0 border border-brass/50"

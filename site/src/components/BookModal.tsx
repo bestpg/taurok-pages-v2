@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
-  ExternalLink,
   Code2,
   X,
   BookMarked,
@@ -34,12 +33,10 @@ export const BookModal: React.FC<BookModalProps> = ({
   const { t } = useI18n();
   const { projects } = useContent();
   const [spread, setSpread] = useState<SpreadTab>('overview');
-  const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
   // Reset to first spread when switching volumes
   useEffect(() => {
     setSpread('overview');
-    setCopiedLink(null);
   }, [project?.id]);
 
   // Keyboard navigation: Escape closes, Left/Right switches adjacent volumes
@@ -88,12 +85,6 @@ export const BookModal: React.FC<BookModalProps> = ({
     const next = projects[(idx + delta + projects.length) % projects.length];
     libraryAudio.playPageFlip();
     onNavigate(next);
-  };
-
-  const handleCopyDemoUrl = (label: string, url: string) => {
-    navigator.clipboard?.writeText(url).catch(() => {});
-    setCopiedLink(label);
-    window.setTimeout(() => setCopiedLink(null), 2200);
   };
 
   return (
@@ -353,22 +344,17 @@ export const BookModal: React.FC<BookModalProps> = ({
 
                       <div className="relative z-10 mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border-hair pt-4">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyDemoUrl('demo', project.liveUrl)}
-                            className="inline-flex items-center gap-1.5 border border-accent bg-accent px-4 py-2 text-xs font-semibold text-[#F2EFE7] transition-colors hover:bg-accent-hover whitespace-nowrap shrink-0"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            {copiedLink === 'demo' ? t({ de: 'URL kopiert', en: 'URL copied' }) : t({ de: 'Live-URL kopieren', en: 'Copy live URL' })}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyDemoUrl('src', project.sourceUrl)}
-                            className="inline-flex items-center gap-1.5 border border-border-ornate bg-page-deep px-4 py-2 text-xs font-medium text-page-ink transition-colors hover:border-brass hover:text-brass whitespace-nowrap shrink-0"
-                          >
-                            <Code2 className="h-3.5 w-3.5" />
-                            {copiedLink === 'src' ? t({ de: 'Repo kopiert', en: 'Repo copied' }) : t({ de: 'Repo-URL kopieren', en: 'Copy repo URL' })}
-                          </button>
+                          {project.sourceUrl && (
+                            <a
+                              href={project.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 border border-border-ornate bg-page-deep px-4 py-2 text-xs font-medium text-page-ink transition-[border-color,color,box-shadow] duration-200 hover:border-[rgba(142,43,43,0.5)] hover:text-brass hover:shadow-[0_10px_24px_-16px_rgba(142,43,43,0.6)] whitespace-nowrap shrink-0"
+                            >
+                              <Code2 className="h-3.5 w-3.5" />
+                              {t({ de: 'GitHub-Repo öffnen', en: 'Open GitHub Repo' })}
+                            </a>
+                          )}
                         </div>
                         <button
                           type="button"

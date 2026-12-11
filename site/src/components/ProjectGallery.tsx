@@ -155,13 +155,13 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
             return (
               <article
                 key={project.id}
-                className={`group mb-8 break-inside-avoid ${staggerClass}`}
+                className={`group mb-8 break-inside-avoid transition-transform duration-300 ease-out hover:-translate-y-1 focus-within:-translate-y-1 ${staggerClass}`}
               >
                 {/* Dark iron specimen frame around the bright screenshot */}
                 <button
                   type="button"
                   onClick={() => handleOpen(project)}
-                  className="relative block w-full overflow-hidden border border-[rgba(180,186,196,0.2)] bg-surface-inset p-1.5 text-left focus-visible:z-30"
+                  className="relative block w-full overflow-hidden border border-[rgba(180,186,196,0.2)] bg-surface-inset p-1.5 text-left transition-[border-color,box-shadow] duration-300 group-hover:border-[rgba(142,43,43,0.5)] group-hover:shadow-[0_22px_48px_-24px_rgba(142,43,43,0.5)] focus-visible:z-30 focus-visible:border-[rgba(142,43,43,0.6)]"
                   aria-label={`${project.title} · ${t({ de: 'Projektbuch öffnen', en: 'open project book' })}`}
                 >
                   <div className={`relative w-full overflow-hidden ${aspectClass}`}>
@@ -268,7 +268,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
             {filtered.map((project) => (
               <li
                 key={project.id}
-                className="group grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors hover:bg-surface-raised sm:px-6 lg:grid-cols-12 lg:gap-4"
+                className="group grid grid-cols-1 items-center gap-3 px-5 py-4 transition-[background-color,box-shadow] duration-200 hover:bg-surface-raised hover:shadow-[inset_3px_0_0_0_rgba(142,43,43,0.45)] focus-within:bg-surface-raised focus-within:shadow-[inset_3px_0_0_0_rgba(142,43,43,0.45)] sm:px-6 lg:grid-cols-12 lg:gap-4"
               >
                 <div className="flex items-center gap-2 font-mono text-xs tabular-nums text-brass lg:col-span-1">
                   <span
