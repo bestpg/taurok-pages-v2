@@ -219,7 +219,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
         referrerPolicy="no-referrer"
         loading="lazy"
         onError={() => setFailed(true)}
-        className={`h-full w-full object-cover ${imageClassName}`}
+        className={`h-full w-full object-cover object-top ${imageClassName}`}
       />
       {/* Subtle archival warm vignette frame */}
       <div

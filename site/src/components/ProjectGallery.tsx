@@ -144,12 +144,6 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
         <div className="mt-10 columns-1 gap-x-6 md:columns-2 lg:columns-3">
           {filtered.map((project, index) => {
             const isFeatured = index === 0;
-            const aspectClass =
-              index % 3 === 0
-                ? 'aspect-[5/4]'
-                : index % 3 === 1
-                  ? 'aspect-[4/5]'
-                  : 'aspect-[16/10]';
             const staggerClass = index % 2 === 1 ? 'md:mt-8' : '';
 
             return (
@@ -164,7 +158,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                   className="relative block w-full overflow-hidden border border-[rgba(180,186,196,0.2)] bg-surface-inset p-1.5 text-left transition-[border-color,box-shadow] duration-300 group-hover:border-[rgba(142,43,43,0.5)] group-hover:shadow-[0_22px_48px_-24px_rgba(142,43,43,0.5)] focus-visible:z-30 focus-visible:border-[rgba(142,43,43,0.6)]"
                   aria-label={`${project.title} · ${t({ de: 'Projektbuch öffnen', en: 'open project book' })}`}
                 >
-                  <div className={`relative w-full overflow-hidden ${aspectClass}`}>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded border border-[rgba(180,186,196,0.22)] bg-[#0B0C0E]">
                     <ProjectPlate
                       project={project}
                       imageClassName="transition-transform duration-500 ease-out group-hover:scale-[1.035]"
