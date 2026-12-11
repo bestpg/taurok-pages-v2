@@ -219,7 +219,7 @@ export const RconConsole: React.FC = () => {
 
   return (
     <div
-      className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-[3px] border border-[rgba(180,186,196,0.2)] bg-[#101215]"
+      className="flex h-full min-h-[360px] cursor-text flex-col overflow-hidden rounded-[3px] border border-[rgba(180,186,196,0.2)] bg-[#101215]"
       onClick={handleConsoleClick}
     >
       {/* Inlaid iron header: hairline division, wax status bead, quiet refresh */}
@@ -236,7 +236,7 @@ export const RconConsole: React.FC = () => {
             type="button"
             onClick={() => fetchStatus(true)}
             disabled={busy}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-[3px] text-[#7B7F87] transition-colors hover:text-[#D6D2C9] disabled:opacity-40"
+            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] text-[#7B7F87] transition-colors hover:text-[#D6D2C9] disabled:cursor-default disabled:opacity-40"
             aria-label={tr('Status aktualisieren', 'Refresh status')}
             title={tr('Aktualisieren', 'Refresh')}
           >
