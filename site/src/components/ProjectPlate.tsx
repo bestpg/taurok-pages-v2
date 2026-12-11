@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CATEGORY_LABELS, ProjectTome } from '../data/projects';
 import { useI18n } from '../i18n';
+import { McPylonDiagram } from './McPylonDiagram';
 
 interface ProjectPlateProps {
   project: ProjectTome;
@@ -165,6 +166,18 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
           </span>
           <span className="font-mono tabular-nums">1.1KB SVG</span>
         </div>
+      </div>
+    );
+  }
+
+  if (project.id === 'mc-pylon') {
+    return (
+      <div
+        className={`flex h-full w-full items-center justify-center overflow-hidden bg-[#0B0C0E] ${className}`}
+        role="img"
+        aria-label={project.imageAlt}
+      >
+        <McPylonDiagram className={imageClassName} />
       </div>
     );
   }
