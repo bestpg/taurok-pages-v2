@@ -14,9 +14,10 @@ export interface InteractiveBookHandle {
   coverMaterial: THREE.MeshStandardMaterial;
   beaconMesh: THREE.Mesh;
   beaconMaterial: THREE.MeshStandardMaterial;
-  /** Soft bone-white inverted-hull outline used for the locate highlight */
-  glowMesh: THREE.Mesh;
-  glowMaterial: THREE.MeshBasicMaterial;
+  /** Soft radial-gradient halo sprite used for the locate highlight */
+  glowSprite: THREE.Sprite;
+  glowMaterial: THREE.SpriteMaterial;
+  glowBaseSize: number;
   restPos: THREE.Vector3;
   restQuat: THREE.Quaternion;
   pullDir: THREE.Vector3;
@@ -33,6 +34,37 @@ export interface InteractiveBookHandle {
 }
 
 const _tmpEuler = new THREE.Euler();
+
+/**
+ * Lazily builds one shared 128x128 radial-gradient texture for the locate glow
+ * halo (white core -> soft bone mid -> transparent edge). Shared across all books.
+ */
+let glowTexture: THREE.CanvasTexture | null = null;
+function getGlowTexture(): THREE.CanvasTexture {
+  if (glowTexture) return glowTexture;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+    grad.addColorStop(0.5, 'rgba(245, 245, 240, 0.25)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  glowTexture = new THREE.CanvasTexture(canvas);
+  glowTexture.colorSpace = THREE.SRGBColorSpace;
+  return glowTexture;
+}
+
+/** Releases the shared glow halo texture (call once when tearing down the scene). */
+export function disposeGlowTexture(): void {
+  glowTexture?.dispose();
+  glowTexture = null;
+}
 
 /**
  * Constructs a composite multi-part (10+ voxel components) interactive leather-bound book
@@ -253,27 +285,6 @@ export function createInteractiveBook(
   hitProxy.userData.bookId = project.id;
   root.add(hitProxy);
 
-  // 11. Soft bone-white inverted-hull outline for the locate highlight.
-  //     BackSide + additive renders only the silhouette behind the book, so it
-  //     reads as a clean white halo without tinting the book's own colors.
-  const glowGeo = new THREE.BoxGeometry(t * 1.5, h * 1.12, d * 1.5);
-  const glowMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#f5f5f0'),
-    transparent: true,
-    opacity: 0,
-    side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false,
-  });
-  const glowMesh = new THREE.Mesh(glowGeo, glowMat);
-  glowMesh.position.set(0, h * 0.5, 0);
-  glowMesh.renderOrder = 3;
-  glowMesh.visible = false;
-  glowMesh.raycast = () => {};
-  disposables.push(glowGeo, glowMat);
-  root.add(glowMesh);
-
   // Compute rest transform on shelf or flat on desk
   const restPos = new THREE.Vector3(...book.position);
   const restQuat = new THREE.Quaternion();
@@ -299,6 +310,28 @@ export function createInteractiveBook(
   root.position.copy(restPos);
   root.quaternion.copy(restQuat);
 
+  // 11. Soft diffused white locate glow: a billboard radial-gradient sprite,
+  //     nudged toward the outward shelf axis so the shelf never cuts it in half.
+  //     A shared white rim light (driven from the render loop) pairs with it.
+  const glowMaterial = new THREE.SpriteMaterial({
+    map: getGlowTexture(),
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  });
+  const glowBaseSize = Math.max(h * 1.2, d * 1.05);
+  const glowSprite = new THREE.Sprite(glowMaterial);
+  glowSprite.scale.set(glowBaseSize, glowBaseSize, 1);
+  glowSprite.position.set(0, h * 0.5, 0).addScaledVector(pullDir, 0.4);
+  glowSprite.renderOrder = 3;
+  glowSprite.visible = false;
+  glowSprite.raycast = () => {};
+  disposables.push(glowMaterial);
+  root.add(glowSprite);
+
   const labelAnchor =
     book.facing === 'flat'
       ? new THREE.Vector3(0.95, h * 0.5, 0)
@@ -313,8 +346,9 @@ export function createInteractiveBook(
     coverMaterial,
     beaconMesh,
     beaconMaterial,
-    glowMesh,
-    glowMaterial: glowMat,
+    glowSprite,
+    glowMaterial,
+    glowBaseSize,
     restPos,
     restQuat,
     pullDir,

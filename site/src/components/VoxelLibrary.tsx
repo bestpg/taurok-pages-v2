@@ -24,6 +24,7 @@ import { buildLibraryDiorama } from '../lib/libraryDiorama';
 import {
   InteractiveBookHandle,
   createInteractiveBook,
+  disposeGlowTexture,
 } from '../lib/bookMesh';
 import { libraryAudio } from '../lib/soundEffects';
 
@@ -421,6 +422,12 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     const candleFill = new THREE.PointLight('#d8893a', 0, 40, 2);
     candleFill.position.set(0.5, 6.4, 0.8);
     scene.add(candleFill);
+
+    // Soft white rim light paired with the locate halo (repositioned to the
+    // highlighted book each frame; off when nothing is located).
+    const highlightLight = new THREE.PointLight('#ffffff', 0, 3.4, 2);
+    highlightLight.position.set(0, 6, 0);
+    scene.add(highlightLight);
 
     // =========================================================================
     // MOONBEAM — focused cool spotlight pouring in through the window
@@ -874,6 +881,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
 
       const selectedId = activeIdRef.current ?? pickingIdRef.current;
       const highlightId = highlightIdRef.current;
+      const hlPulse = 0.62 + 0.38 * Math.sin(elapsed * 3.4);
 
       // 8. Animate each of the 8 interactive project books
       for (let i = 0; i < bookHandles.length; i++) {
@@ -910,7 +918,6 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         );
 
         const hl = bh.highlightProgress;
-        const hlPulse = 0.62 + 0.38 * Math.sin(elapsed * 3.4);
 
         // Rest + subtle hover slide-out, plus a larger locate highlight nudge
         _vec3A
@@ -962,10 +969,27 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         bh.coverMaterial.emissiveIntensity =
           bh.hoverProgress * 0.48 + bh.pickupProgress * 0.3;
 
-        // Clean soft bone-white outer glow for the located book (fades while picked).
-        bh.glowMaterial.opacity =
-          hl * (0.24 + 0.14 * hlPulse) * (1 - bh.pickupProgress * 0.7);
-        bh.glowMesh.visible = bh.glowMaterial.opacity > 0.004;
+        // Soft diffused white halo for the located book (fades while picked).
+        const glowOpacity = hl * (0.55 + 0.18 * hlPulse) * (1 - bh.pickupProgress * 0.7);
+        bh.glowMaterial.opacity = glowOpacity;
+        const glowBreath = 1 + hl * 0.08 * (0.5 + 0.5 * hlPulse);
+        bh.glowSprite.scale.set(
+          bh.glowBaseSize * glowBreath,
+          bh.glowBaseSize * glowBreath,
+          1,
+        );
+        bh.glowSprite.visible = glowOpacity > 0.006;
+      }
+
+      // Single shared white rim light placed on the located book's halo.
+      const glowBook = highlightId ? bookById.get(highlightId) : undefined;
+      if (glowBook && selectedId === null && glowBook.highlightProgress > 0.01) {
+        glowBook.glowSprite.updateWorldMatrix(true, false);
+        glowBook.glowSprite.getWorldPosition(_vec3A);
+        highlightLight.position.copy(_vec3A);
+        highlightLight.intensity = glowBook.highlightProgress * (1.5 + 0.6 * hlPulse);
+      } else {
+        highlightLight.intensity = THREE.MathUtils.damp(highlightLight.intensity, 0, 6, dt);
       }
 
       renderer.render(scene, camera);
@@ -1001,6 +1025,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       for (const bh of bookHandles) {
         for (const d of bh.disposables) d.dispose();
       }
+      disposeGlowTexture();
       beamGeo.dispose();
       beamMat.dispose();
       beamFadeTex.dispose();
