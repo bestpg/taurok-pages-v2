@@ -918,14 +918,18 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
           .addScaledVector(bh.pullDir, bh.hoverProgress * 0.07 + hl * 0.13);
 
         if (bh.pickupProgress > 0.002) {
-          // Hover floating spot slightly in front of controls.target toward camera
+          // Camera-anchored foreground spot: half-way between the camera and the
+          // orbit target, so the open book always floats in the open front of the
+          // room — clear of every shelf and wall regardless of camera angle.
+          const camDistance = camera.position.distanceTo(controls.target);
+          const foregroundDistance = THREE.MathUtils.clamp(camDistance * 0.5, 9, 20);
           _vec3B
-            .copy(controls.target)
-            .addScaledVector(_camForward, -5.5)
-            .addScaledVector(_camUp, -0.65);
+            .copy(camera.position)
+            .addScaledVector(_camForward, foregroundDistance)
+            .addScaledVector(_camUp, -0.7);
 
-          // Smooth arc lift as the volume leaves the shelf
-          const arcLift = Math.sin(bh.pickupProgress * Math.PI) * 1.9;
+          // Gentle arc lift as the volume leaves the shelf.
+          const arcLift = Math.sin(bh.pickupProgress * Math.PI) * 0.9;
           bh.root.position.lerpVectors(_vec3A, _vec3B, bh.pickupProgress);
           bh.root.position.y += arcLift;
 
@@ -948,25 +952,20 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
         // front side of the book instead of folding it in behind the pages.
         bh.frontCoverPivot.rotation.y = -bh.openProgress * Math.PI * 0.98;
 
-        // Locate highlight tints the cover leather toward wax-crimson.
-        bh.coverMaterial.emissive.lerp(
-          hl > 0.01 ? _vec3Color('#8e2b2b') : _vec3Color('#1a1414'),
-          1 - Math.exp(-4 * dt),
-        );
-
-        // Subtle warm golden glint on interactive spines (elevated smoothly on hover)
+        // Subtle warm golden glint on interactive spines (elevated smoothly on hover).
+        // The locate highlight never tints the book's own spine/trim colors.
         const basePulse = 0.22 + Math.sin(elapsed * 1.65 + i * 0.9) * 0.08;
         bh.foilMaterial.emissiveIntensity =
-          basePulse + bh.hoverProgress * 0.65 + bh.pickupProgress * 0.4 + hl * 0.3;
+          basePulse + bh.hoverProgress * 0.65 + bh.pickupProgress * 0.4;
         bh.beaconMaterial.emissiveIntensity =
-          0.45 +
-          Math.sin(elapsed * 2.1 + i * 1.1) * 0.2 +
-          bh.hoverProgress * 0.9 +
-          hl * (0.9 + 0.6 * hlPulse);
+          0.45 + Math.sin(elapsed * 2.1 + i * 1.1) * 0.2 + bh.hoverProgress * 0.9;
         bh.coverMaterial.emissiveIntensity =
-          bh.hoverProgress * 0.48 +
-          bh.pickupProgress * 0.3 +
-          hl * (0.45 + 0.35 * hlPulse);
+          bh.hoverProgress * 0.48 + bh.pickupProgress * 0.3;
+
+        // Clean soft bone-white outer glow for the located book (fades while picked).
+        bh.glowMaterial.opacity =
+          hl * (0.24 + 0.14 * hlPulse) * (1 - bh.pickupProgress * 0.7);
+        bh.glowMesh.visible = bh.glowMaterial.opacity > 0.004;
       }
 
       renderer.render(scene, camera);

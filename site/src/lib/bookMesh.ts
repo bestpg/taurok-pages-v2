@@ -14,6 +14,9 @@ export interface InteractiveBookHandle {
   coverMaterial: THREE.MeshStandardMaterial;
   beaconMesh: THREE.Mesh;
   beaconMaterial: THREE.MeshStandardMaterial;
+  /** Soft bone-white inverted-hull outline used for the locate highlight */
+  glowMesh: THREE.Mesh;
+  glowMaterial: THREE.MeshBasicMaterial;
   restPos: THREE.Vector3;
   restQuat: THREE.Quaternion;
   pullDir: THREE.Vector3;
@@ -250,6 +253,27 @@ export function createInteractiveBook(
   hitProxy.userData.bookId = project.id;
   root.add(hitProxy);
 
+  // 11. Soft bone-white inverted-hull outline for the locate highlight.
+  //     BackSide + additive renders only the silhouette behind the book, so it
+  //     reads as a clean white halo without tinting the book's own colors.
+  const glowGeo = new THREE.BoxGeometry(t * 1.5, h * 1.12, d * 1.5);
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#f5f5f0'),
+    transparent: true,
+    opacity: 0,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  });
+  const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+  glowMesh.position.set(0, h * 0.5, 0);
+  glowMesh.renderOrder = 3;
+  glowMesh.visible = false;
+  glowMesh.raycast = () => {};
+  disposables.push(glowGeo, glowMat);
+  root.add(glowMesh);
+
   // Compute rest transform on shelf or flat on desk
   const restPos = new THREE.Vector3(...book.position);
   const restQuat = new THREE.Quaternion();
@@ -289,6 +313,8 @@ export function createInteractiveBook(
     coverMaterial,
     beaconMesh,
     beaconMaterial,
+    glowMesh,
+    glowMaterial: glowMat,
     restPos,
     restQuat,
     pullDir,
