@@ -171,18 +171,6 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
     );
   }
 
-  if (project.id === 'mc-pylon') {
-    return (
-      <div
-        className={`flex h-full w-full items-center justify-center overflow-hidden bg-[#0B0C0E] ${className}`}
-        role="img"
-        aria-label={project.imageAlt}
-      >
-        <McPylonDiagram className={imageClassName} />
-      </div>
-    );
-  }
-
   if (project.id === 'cloudflight-2025-2026') {
     return (
       <div
@@ -191,6 +179,18 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
         aria-label={project.imageAlt}
       >
         <CloudflightPlate className={imageClassName} />
+      </div>
+    );
+  }
+
+  if (project.id === 'mc-pylon') {
+    return (
+      <div
+        className={`flex h-full w-full items-center justify-center overflow-hidden bg-[#0B0C0E] ${className}`}
+        role="img"
+        aria-label={project.imageAlt}
+      >
+        <McPylonDiagram className={imageClassName} />
       </div>
     );
   }
