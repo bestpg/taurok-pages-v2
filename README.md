@@ -115,7 +115,10 @@ the `MC_HOST`/`MC_RCON_PORT` vars; if the VPC binding is missing, production RCO
 The original `mc-pylon` ran **on the VM** and used `systemctl` / `ps` (uptime) and
 `server.properties` (MOTD). A Cloudflare Worker cannot do OS-level reads, so:
 
-- `uptime` is **not** exposed here.
+- `uptime` is **bridged** from the original on-VM Node `mc-pylon` (`LEGACY_API_URL`
+  `[vars]`, default `https://api.taurok.com/graphql`), because a Worker cannot read the
+  host OS. The field is `null` — and the console prints `! keine Daten` — when the bridge
+  is unreachable.
 - `motd` is served from the optional `MC_MOTD` var (`[vars]`).
 - `version` is read from the RCON `version` command and cached for 60 seconds.
 
@@ -166,7 +169,7 @@ npm run dev                   # Vite dev server on http://localhost:3000
 `VITE_API_URL` is read at build time:
 
 ```ts
-const API_URL = import.meta.env.VITE_API_URL || 'https://api.taurok.com/graphql';
+const API_URL = import.meta.env.VITE_API_URL || 'https://mc-pylon.ferryman6761.workers.dev/graphql';
 ```
 
 If it is unset, the production Worker URL is used. The same value drives the console and the
@@ -224,7 +227,8 @@ The Pages build also reads a **repository variable** (not a secret), under
 | --------------- | --------------------------------------------- |
 | `VITE_API_URL`  | Point preview/staging builds at a staging API |
 
-Unset `VITE_API_URL` falls back to `https://api.taurok.com/graphql`.
+Unset `VITE_API_URL` falls back to the production `mc-pylon` Worker
+(`https://mc-pylon.ferryman6761.workers.dev/graphql`).
 
 ### Local infrastructure secrets (Ansible Vault decision)
 

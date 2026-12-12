@@ -3,8 +3,9 @@ import { RotateCcw } from 'lucide-react';
 import { useI18n } from '../i18n';
 
 // Build-time override (Cloudflare Pages repo variable VITE_API_URL), with the
-// production API as the fallback for local development and production builds.
-const API_URL = import.meta.env.VITE_API_URL || 'https://api.taurok.com/graphql';
+// production Worker (mc-pylon) as the fallback for local development and
+// production builds.
+const API_URL = import.meta.env.VITE_API_URL || 'https://mc-pylon.ferryman6761.workers.dev/graphql';
 const API_HOST = (() => {
   try {
     return new URL(API_URL).host;
