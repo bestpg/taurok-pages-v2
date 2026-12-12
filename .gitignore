@@ -55,3 +55,6 @@ ansible/roles/
 
 # ---- Local reference template (not tracked) ----
 codex-dev-portfolio/
+
+# ---- mc-pylon is published as its own repository (bestpg/mc-pylon) ----
+mc-pylon/

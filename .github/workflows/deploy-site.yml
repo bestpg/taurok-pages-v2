@@ -49,11 +49,21 @@ jobs:
           # staging Worker. Unset falls back to https://api.taurok.com/graphql.
           VITE_API_URL: ${{ vars.VITE_API_URL }}
 
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare Pages (staging preview)
         working-directory: site
-        # Preview-only: 'staging' is not the project's production branch (main),
-        # so this never promotes to taurok.com. Production stays manual for now.
+        # 'staging' is not the production branch, so this produces a preview
+        # deployment (https://staging.taurok.pages.dev) and never touches the
+        # live taurok.com domain.
         run: npx wrangler pages deploy dist --project-name=taurok --branch=staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy to Cloudflare Pages (production -> taurok.com)
+        working-directory: site
+        # 'main' is the project's production branch, so this promotes the build
+        # to the live custom domain (https://taurok.com).
+        run: npx wrangler pages deploy dist --project-name=taurok --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
