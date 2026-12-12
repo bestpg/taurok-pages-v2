@@ -42,7 +42,7 @@ interface CameraPreset {
 const CAMERA_LABELS = {
   isometric: { de: 'Isometrisch', en: 'Isometric' },
   west: { de: 'Nordregale', en: 'North shelves' },
-  east: { de: 'Herdregale', en: 'Hearth shelves' },
+  east: { de: 'Kaminregale', en: 'Fireplace shelves' },
   lectern: { de: 'Lesepult', en: 'Reading desk' },
 } as const;
 
@@ -63,7 +63,7 @@ const CAMERA_PRESETS: CameraPreset[] = [
   },
   {
     id: 'east',
-    label: 'Hearth Shelves',
+    label: 'Fireplace Shelves',
     position: [30, 14, 12],
     target: [-9.2, 6.2, 0.2],
     zoom: 1.48,
@@ -1274,13 +1274,13 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
             >
               {theme === 'dark' ? (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-brass" />
-                  {t({ de: 'Hell', en: 'Light' })}
+                  <Moon className="h-3.5 w-3.5 text-brass" />
+                  {t({ de: 'Dunkel', en: 'Dark' })}
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-brass" />
-                  {t({ de: 'Dunkel', en: 'Dark' })}
+                  <Sun className="h-3.5 w-3.5 text-brass" />
+                  {t({ de: 'Hell', en: 'Light' })}
                 </>
               )}
             </button>
