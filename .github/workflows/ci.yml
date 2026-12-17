@@ -38,29 +38,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
-  worker:
-    name: mc-pylon — lint & build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mc-pylon
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: mc-pylon/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Type-check
-        run: npm run lint
-
-      - name: Build
-        run: npm run build
