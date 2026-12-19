@@ -105,7 +105,7 @@ interface VoxelLibraryProps {
   onToggleTheme: () => void;
 }
 
-export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
+const VoxelLibraryComponent: React.FC<VoxelLibraryProps> = ({
   activeProject,
   pendingLocateId,
   onLocateHandled,
@@ -272,6 +272,15 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       }
     })();
 
+    // Low-end / mobile adaptation: coarse-pointer (touch) devices get a lower
+    // device-pixel-ratio cap and smaller shadow maps to stay within the fill
+    // rate budget while keeping the dark-fantasy look.
+    const coarsePointer =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+    const dprCap = isSoftwareGl ? 1 : coarsePointer ? 1.5 : 2;
+    const shadowSize = coarsePointer ? 1024 : 2048;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -289,9 +298,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.98;
-    renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2),
-    );
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -371,7 +378,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     const keyLight = new THREE.DirectionalLight('#8fa3bc', 0.8);
     keyLight.position.set(19, 28, 16);
     keyLight.castShadow = !isSoftwareGl;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
     keyLight.shadow.camera.left = -20;
     keyLight.shadow.camera.right = 20;
     keyLight.shadow.camera.top = 20;
@@ -440,7 +447,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     moonBeam.position.set(0.6, 11.2, -10.5);
     moonBeam.target = moonTarget;
     moonBeam.castShadow = !isSoftwareGl;
-    moonBeam.shadow.mapSize.set(2048, 2048);
+    moonBeam.shadow.mapSize.set(shadowSize, shadowSize);
     moonBeam.shadow.camera.near = 1;
     moonBeam.shadow.camera.far = 60;
     moonBeam.shadow.focus = 1;
@@ -658,6 +665,8 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     // =========================================================================
     let frameId = 0;
     let disposed = false;
+    let paused = false;
+    let intersecting = true;
     let lastTime = performance.now();
     let elapsed = 0;
     const prefersReducedMotion = window.matchMedia(
@@ -688,8 +697,46 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       frameId = window.setTimeout(poll, 5);
     };
 
+    const scheduleNext = () => {
+      if (disposed || paused) return;
+      if (isSoftwareGl) afterDraw(tick);
+      else frameId = requestAnimationFrame(tick);
+    };
+
+    // Pause rendering entirely when the library scrolls offscreen or the tab is
+    // hidden — saves CPU/GPU and battery on mobile without changing the look
+    // whenever it is visible.
+    const pause = () => {
+      if (paused) return;
+      paused = true;
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+    };
+    const resume = () => {
+      if (!paused || disposed) return;
+      paused = false;
+      lastTime = performance.now();
+      scheduleNext();
+    };
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        intersecting = entries[entries.length - 1]?.isIntersecting ?? true;
+        if (intersecting && !document.hidden) resume();
+        else pause();
+      },
+      { threshold: 0.01 },
+    );
+    visibilityObserver.observe(mount);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) pause();
+      else if (intersecting) resume();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     const tick = () => {
-      if (disposed) return;
+      if (disposed || paused) return;
 
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.1);
@@ -994,11 +1041,7 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
 
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) {
-        afterDraw(tick);
-      } else {
-        frameId = requestAnimationFrame(tick);
-      }
+      scheduleNext();
     };
 
     tick();
@@ -1007,6 +1050,8 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (pickupTimerRef.current) {
         window.clearTimeout(pickupTimerRef.current);
       }
@@ -1301,6 +1346,10 @@ export const VoxelLibrary: React.FC<VoxelLibraryProps> = ({
     </div>
   );
 };
+
+// Memoized: the Three.js scene lives in a single mount effect, so re-renders of
+// the parent (menu, theme toggle, modal open) need not redraw the HUD.
+export const VoxelLibrary = React.memo(VoxelLibraryComponent);
 
 // Pre-allocated color scratch map to prevent allocations in the lighting crossfade
 const colorCache = new Map<string, THREE.Color>();

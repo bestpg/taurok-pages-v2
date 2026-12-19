@@ -1,19 +1,70 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Languages, Menu, X } from 'lucide-react';
 import { useI18n, type L10n } from './i18n';
 import { useContent } from './data/useContent';
 import type { ProjectTome } from './data/projects';
 import { GothicDivider, GothicFrame } from './components/GothicFrame';
 import { RconConsole } from './components/RconConsole';
-import { BookModal } from './components/BookModal';
-import { ProjectGallery } from './components/ProjectGallery';
 import { ContactSection } from './components/ContactSection';
 
-// Lazy-load the 3D library so Three.js ships in a separate chunk and does not
-// block first paint.
+// Lazy-load below-the-fold / heavy views so they ship in separate chunks and do
+// not block first paint. Three.js (VoxelLibrary) and the animated book modal
+// (motion) are the two heaviest dependencies; both load only when needed.
 const VoxelLibrary = React.lazy(() =>
   import('./components/VoxelLibrary').then((m) => ({ default: m.VoxelLibrary })),
 );
+const ProjectGallery = React.lazy(() =>
+  import('./components/ProjectGallery').then((m) => ({ default: m.ProjectGallery })),
+);
+const BookModal = React.lazy(() =>
+  import('./components/BookModal').then((m) => ({ default: m.BookModal })),
+);
+
+/**
+ * Defers mounting its children until the wrapper scrolls near the viewport
+ * (IntersectionObserver with a generous rootMargin). Reserves a placeholder
+ * height so the deferred content does not shift the layout when it mounts.
+ */
+const Deferred: React.FC<{
+  children: React.ReactNode;
+  placeholderClassName?: string;
+  fallback?: React.ReactNode;
+  id?: string;
+}> = ({ children, placeholderClassName = '', fallback = null, id }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (mounted) return;
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setMounted(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMounted(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '500px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [mounted]);
+
+  return (
+    <div
+      id={id}
+      ref={ref}
+      className={mounted ? undefined : placeholderClassName}
+    >
+      {mounted ? children : fallback}
+    </div>
+  );
+};
 
 const NAV_LINKS: Array<{ label: L10n; href: string }> = [
   { label: { de: 'Bibliothek', en: 'Library' }, href: '#library' },
@@ -95,6 +146,9 @@ export function App() {
   const [pendingLocateId, setPendingLocateId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [imprintOpen, setImprintOpen] = useState(false);
+  // Once the first volume is opened we keep the (lazy) modal mounted so its
+  // exit animation still plays when the reader returns the book to the shelf.
+  const [modalReady, setModalReady] = useState(false);
 
   const activeProject = useMemo(
     () => (activeProjectId ? projects.find((p) => p.id === activeProjectId) ?? null : null),
@@ -121,8 +175,12 @@ export function App() {
     [],
   );
 
-  const openProject = useCallback((project: ProjectTome) => setActiveProjectId(project.id), []);
+  const openProject = useCallback((project: ProjectTome) => {
+    setModalReady(true);
+    setActiveProjectId(project.id);
+  }, []);
   const navigateProject = useCallback((project: ProjectTome) => setActiveProjectId(project.id), []);
+  const closeProject = useCallback(() => setActiveProjectId(null), []);
 
   const handleLocateInLibrary = useCallback((project: ProjectTome) => {
     document.getElementById('library-stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -287,29 +345,38 @@ export function App() {
           </div>
 
           <div id="library-stage">
-            <GothicFrame
-              cornerSize="lg"
-              showMedallions
-              className="shadow-[0_24px_70px_rgba(0,0,0,0.52)]"
-              innerClassName="p-[6px]"
+            <Deferred
+              placeholderClassName="min-h-[540px] sm:min-h-[600px] lg:min-h-[660px]"
+              fallback={
+                <div className="flex min-h-[540px] items-center justify-center bg-surface-inset text-sm text-ink-muted sm:min-h-[600px] lg:min-h-[660px]">
+                  {lang === 'de' ? 'Bibliothek wird geladen …' : 'Loading library …'}
+                </div>
+              }
             >
-              <React.Suspense
-                fallback={
-                  <div className="flex min-h-[420px] items-center justify-center bg-surface-inset text-sm text-ink-muted">
-                    {lang === 'de' ? 'Bibliothek wird geladen …' : 'Loading library …'}
-                  </div>
-                }
+              <GothicFrame
+                cornerSize="lg"
+                showMedallions
+                className="shadow-[0_24px_70px_rgba(0,0,0,0.52)]"
+                innerClassName="p-[6px]"
               >
-                <VoxelLibrary
-                  activeProject={activeProject}
-                  pendingLocateId={pendingLocateId}
-                  onLocateHandled={handleLocateHandled}
-                  onSelectProject={openProject}
-                  theme={theme}
-                  onToggleTheme={handleToggleTheme}
-                />
-              </React.Suspense>
-            </GothicFrame>
+                <React.Suspense
+                  fallback={
+                    <div className="flex min-h-[540px] items-center justify-center bg-surface-inset text-sm text-ink-muted sm:min-h-[600px] lg:min-h-[660px]">
+                      {lang === 'de' ? 'Bibliothek wird geladen …' : 'Loading library …'}
+                    </div>
+                  }
+                >
+                  <VoxelLibrary
+                    activeProject={activeProject}
+                    pendingLocateId={pendingLocateId}
+                    onLocateHandled={handleLocateHandled}
+                    onSelectProject={openProject}
+                    theme={theme}
+                    onToggleTheme={handleToggleTheme}
+                  />
+                </React.Suspense>
+              </GothicFrame>
+            </Deferred>
           </div>
         </section>
 
@@ -325,8 +392,16 @@ export function App() {
           </div>
         </div>
 
-        {/* ===== GALLERY ===== */}
-        <ProjectGallery onOpenProject={openProject} onLocateInLibrary={handleLocateInLibrary} />
+        {/* ===== GALLERY (below the fold — mounts when scrolled near) ===== */}
+        <Deferred
+          id="gallery"
+          placeholderClassName="min-h-[560px]"
+          fallback={<div className="min-h-[560px]" aria-hidden="true" />}
+        >
+          <React.Suspense fallback={<div className="min-h-[560px]" aria-hidden="true" />}>
+            <ProjectGallery onOpenProject={openProject} onLocateInLibrary={handleLocateInLibrary} />
+          </React.Suspense>
+        </Deferred>
 
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <GothicDivider label={lang === 'de' ? 'Womit ich arbeite' : 'What I work with'} />
@@ -426,7 +501,11 @@ export function App() {
         </div>
       </footer>
 
-      <BookModal project={activeProject} onClose={() => setActiveProjectId(null)} onNavigate={navigateProject} />
+      {modalReady && (
+        <React.Suspense fallback={null}>
+          <BookModal project={activeProject} onClose={closeProject} onNavigate={navigateProject} />
+        </React.Suspense>
+      )}
 
       {/* ===== IMPRINT / IMPRESSUM MODAL ===== */}
       {imprintOpen && (

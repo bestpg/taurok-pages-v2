@@ -14,7 +14,7 @@ interface ProjectPlateProps {
  * Renders a project's high-resolution generated photography with zero-broken-image fallback,
  * OR bespoke museum-grade inline SVG/CSS specimen plates for projects 7 & 8.
  */
-export const ProjectPlate: React.FC<ProjectPlateProps> = ({
+const ProjectPlateComponent: React.FC<ProjectPlateProps> = ({
   project,
   className = '',
   imageClassName = '',
@@ -218,6 +218,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
         alt={project.imageAlt}
         referrerPolicy="no-referrer"
         loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
         className={`h-full w-full object-cover object-top ${imageClassName}`}
       />
@@ -229,3 +230,7 @@ export const ProjectPlate: React.FC<ProjectPlateProps> = ({
     </div>
   );
 };
+
+// Memoized so filtering/language-independent re-renders of the grid or modal do
+// not rebuild each plate subtree.
+export const ProjectPlate = React.memo(ProjectPlateComponent);

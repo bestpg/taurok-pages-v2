@@ -21,7 +21,7 @@ interface ProjectGalleryProps {
   onLocateInLibrary: (project: ProjectTome) => void;
 }
 
-export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
+const ProjectGalleryComponent: React.FC<ProjectGalleryProps> = ({
   onOpenProject,
   onLocateInLibrary,
 }) => {
@@ -42,7 +42,6 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
 
   return (
     <section
-      id="gallery"
       className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       {/* Section Header & Interactive Filter Toolbar */}
@@ -323,3 +322,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({
     </section>
   );
 };
+
+// Memoized: props are stable callbacks, so the gallery only re-renders when the
+// active language (and therefore the resolved project objects) changes.
+export const ProjectGallery = React.memo(ProjectGalleryComponent);

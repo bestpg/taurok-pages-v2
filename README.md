@@ -195,6 +195,52 @@ Non-secret values (`MC_HOST`, `MC_RCON_PORT`, `MC_MOTD`) live in
 
 ---
 
+## Performance & bundle budget
+
+The frontend ships a dark-fantasy 3D library (Three.js) plus an animated book modal (`motion`),
+so it is deliberately code-split to keep the first paint lean. Heavy, non-critical views are lazy
+dynamic imports and are mounted only once they scroll near the viewport:
+
+- `VoxelLibrary` (Three.js) and `ProjectGallery` are `IntersectionObserver`-deferred (`Deferred`
+  in `site/src/App.tsx`), reserving a placeholder height so there is no layout shift.
+- `BookModal` (which pulls in `motion`) loads on the **first** volume open and stays mounted
+  afterwards so its exit animation still plays.
+- `VoxelLibrary`, `BookModal`, `ProjectGallery`, `ProjectPlate` and `ContactSection` are wrapped
+  in `React.memo`, and the parent passes stable `useCallback` handlers, so menu/theme/modal state
+  changes do not re-render them.
+
+Rendering is also throttled for low-end/mobile GPUs: the WebGL loop is paused whenever the
+library is off-screen or the tab is hidden (`IntersectionObserver` + `visibilitychange`), the
+device pixel ratio is capped (1.5 on coarse-pointer devices) and shadow maps drop to 1024² there.
+All motion honours `prefers-reduced-motion`.
+
+Measured gzipped budget (current state, `npm run build`):
+
+| Chunk | gzip | When |
+| --- | --- | --- |
+| `index` (initial, critical path) | ~90 kB | first paint |
+| CSS | ~10 kB | first paint |
+| `VoxelLibrary` (Three.js) | ~159 kB | scroll near library |
+| `BookModal` (motion) | ~45 kB | first book open |
+| `ProjectGallery` + `ProjectPlate` | ~7 kB | scroll near gallery |
+
+The largest image (`minecraft.webp`, ~343 kB) is a project plate loaded lazily below the fold
+(`loading="lazy"`, `decoding="async"`).
+
+Verify and profile locally:
+
+```bash
+cd site
+npm run build      # prints gzip sizes; fails cleanly on oversized chunks
+npm run preview    # serve the production build for manual/Lighthouse runs
+```
+
+Lighthouse on the production build: Accessibility 96, Best Practices 100, SEO 100. The remaining
+contrast flags are the terminal's intentional dark-theme palette (`#6E737B` / wax-crimson on the
+CRT black), which is kept to match taurok.com's terminal look.
+
+---
+
 ## Secrets
 
 ### Runtime secrets (Cloudflare Wrangler Secrets)

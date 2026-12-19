@@ -39,7 +39,7 @@ const SOCIALS: Array<{ href: string; label: L10n; icon: React.ReactNode }> = [
   { href: GITHUB, label: COPY.github, icon: <GithubIcon /> },
 ];
 
-export const ContactSection: React.FC = () => {
+const ContactSectionComponent: React.FC = () => {
   const { t } = useI18n();
 
   return (
@@ -111,3 +111,6 @@ export const ContactSection: React.FC = () => {
     </section>
   );
 };
+
+// Memoized: static props; only re-renders on language change via context.
+export const ContactSection = React.memo(ContactSectionComponent);

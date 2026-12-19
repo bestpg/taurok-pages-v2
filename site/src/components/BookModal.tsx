@@ -25,7 +25,7 @@ type SpreadTab = 'overview' | 'architecture';
 /**
  * Interactive open two-page illustrated gothic book modal representing a picked-up project volume.
  */
-export const BookModal: React.FC<BookModalProps> = ({
+const BookModalComponent: React.FC<BookModalProps> = ({
   project,
   onClose,
   onNavigate,
@@ -515,3 +515,7 @@ export const BookModal: React.FC<BookModalProps> = ({
     </AnimatePresence>
   );
 };
+
+// Memoized: the parent keeps this mounted across opens so the exit animation
+// plays; memo avoids re-rendering the spread on unrelated parent state changes.
+export const BookModal = React.memo(BookModalComponent);

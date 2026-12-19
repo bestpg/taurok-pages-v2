@@ -11,6 +11,16 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    build: {
+      // Modern-but-broad target keeps the bundle small without breaking older
+      // evergreen browsers. Heavy views are split via dynamic import().
+      target: 'es2020',
+      cssCodeSplit: true,
+      reportCompressedSize: true,
+      // three.js (VoxelLibrary) is the one inherently large chunk; raise the
+      // warning threshold so the build stays clean and meaningful.
+      chunkSizeWarningLimit: 700,
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
